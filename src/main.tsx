@@ -80,26 +80,27 @@ function shortPriority(priority?: string): string {
   return '';
 }
 
+// Mood-board palette: Wine / Raspberry / Blush + Juniper / Grass / Citron / Pistachio / Deep Green
 function pillColors(priority: string | undefined, isDark: boolean): { bg: string; fg: string; border: string } {
   const p = (priority || '').toLowerCase();
   if (p.includes('high')) {
     return isDark
-      ? { bg: 'rgba(186, 62, 92, 0.35)', fg: '#ffd6df', border: 'rgba(255, 160, 184, 0.25)' }
-      : { bg: '#f8d7e0', fg: '#7c1d37', border: '#ecc0cc' };
+      ? { bg: 'rgba(134, 60, 87, 0.55)', fg: '#f8d7e0', border: 'rgba(220, 150, 175, 0.35)' }
+      : { bg: '#f6d8df', fg: '#701939', border: '#e3b4c0' };
   }
   if (p.includes('medium') || p.includes('med')) {
     return isDark
-      ? { bg: 'rgba(142, 98, 178, 0.35)', fg: '#ebd9ff', border: 'rgba(210, 175, 255, 0.25)' }
-      : { bg: '#ece2f8', fg: '#4f2d7f', border: '#d9c8ee' };
+      ? { bg: 'rgba(132, 117, 48, 0.48)', fg: '#eef0c8', border: 'rgba(196, 192, 110, 0.35)' }
+      : { bg: '#e5e8c5', fg: '#4c4b14', border: '#cdd29b' };
   }
   if (p.includes('low')) {
     return isDark
-      ? { bg: 'rgba(92, 130, 168, 0.32)', fg: '#d6e9ff', border: 'rgba(160, 200, 240, 0.25)' }
-      : { bg: '#e3eef8', fg: '#234a6e', border: '#c7dbee' };
+      ? { bg: 'rgba(98, 100, 32, 0.42)', fg: '#e2e6b8', border: 'rgba(175, 185, 110, 0.32)' }
+      : { bg: '#d8dec0', fg: '#3b4218', border: '#bcc699' };
   }
   return isDark
-    ? { bg: 'rgba(255, 255, 255, 0.14)', fg: '#f4eef0', border: 'rgba(255, 255, 255, 0.16)' }
-    : { bg: '#efe8ea', fg: '#4a3037', border: '#dfd4d7' };
+    ? { bg: 'rgba(119, 116, 63, 0.38)', fg: '#f3f1dc', border: 'rgba(180, 176, 120, 0.28)' }
+    : { bg: '#ececdf', fg: '#4a4620', border: '#d8d5be' };
 }
 
 const areas = [
@@ -401,7 +402,6 @@ function App() {
     }
   };
 
-  // Checking off a Notion task marks it Done in Notion and removes it from the list immediately
   const completeNotionItem = async (item: NotionItem) => {
     const previous = notionItems;
     setNotionItems((prev) => prev.filter((x) => x.id !== item.id));
@@ -456,14 +456,12 @@ function App() {
     fetchNotion(notionSource);
   }, [notionSource]);
 
-  // Auto-refresh Notion when switching to Calendar or Command Center
   useEffect(() => {
     if (page === 'calendar' || page === 'today') {
       fetchNotion(notionSource);
     }
   }, [page]);
 
-  // Auto-refresh Notion when returning to this browser tab
   useEffect(() => {
     const onFocus = () => fetchNotion(notionSource);
     window.addEventListener('focus', onFocus);
@@ -611,7 +609,7 @@ function App() {
         <form
           className="panel"
           onSubmit={handleLogin}
-          style={{ width: '100%', maxWidth: 400, borderTop: '3px solid var(--wine)' }}
+          style={{ width: '100%', maxWidth: 400, borderTop: '3px solid #626420' }}
         >
           <div className="eyebrow">PRIVATE WORKSPACE</div>
           <h1 style={{ fontSize: 32, marginBottom: 6 }}>Master Vision OS</h1>
@@ -663,7 +661,6 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Client-side filtering for Notion items (hides 2025 & 2026 by default via '2027+')
   const filteredNotionItems = notionItems.filter((item) => {
     const rawDate = item.date ? item.date.slice(0, 10) : '';
     const year = rawDate ? Number(rawDate.slice(0, 4)) : NaN;
@@ -870,32 +867,46 @@ function App() {
     </div>
   );
 
-  const notionRow = (item: NotionItem) => (
-    <div className="task-row" key={item.id}>
-      <button
-        className="check"
-        aria-label={`Complete and archive ${item.text}`}
-        title="Check off to mark Done in Notion and remove from list"
-        onClick={() => completeNotionItem(item)}
-      />
-      <div className="task-content">
-        <span>{item.text}</span>
-        {item.priority && <span className="tiny-tag">{item.priority}</span>}
+  const notionRow = (item: NotionItem) => {
+    const colors = pillColors(item.priority, isDark);
+    return (
+      <div className="task-row" key={item.id}>
+        <button
+          className="check"
+          aria-label={`Complete and archive ${item.text}`}
+          title="Check off to mark Done in Notion and remove from list"
+          onClick={() => completeNotionItem(item)}
+        />
+        <div className="task-content">
+          <span>{item.text}</span>
+          {item.priority && (
+            <span
+              className="tiny-tag"
+              style={{
+                background: colors.bg,
+                color: colors.fg,
+                border: `1px solid ${colors.border}`,
+              }}
+            >
+              {item.priority}
+            </span>
+          )}
+        </div>
+        {item.date && <span className="muted time">{item.date.slice(0, 10)}</span>}
+        {item.url && (
+          <a
+            className="icon-btn small"
+            href={item.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open ${item.text} in Notion`}
+          >
+            <ArrowUpRight size={15} />
+          </a>
+        )}
       </div>
-      {item.date && <span className="muted time">{item.date.slice(0, 10)}</span>}
-      {item.url && (
-        <a
-          className="icon-btn small"
-          href={item.url}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Open ${item.text} in Notion`}
-        >
-          <ArrowUpRight size={15} />
-        </a>
-      )}
-    </div>
-  );
+    );
+  };
 
   const taskForm = (
     <form className="entry-form" onSubmit={addTask}>
@@ -1063,7 +1074,7 @@ function App() {
                 </div>
               </div>
               <div className="stat-grid">
-                <div className="stat">
+                <div className="stat" style={{ borderTopColor: '#626420' }}>
                   <span>DAILY TASKS</span>
                   <strong>
                     {taskDone}
@@ -1071,7 +1082,7 @@ function App() {
                   </strong>
                   {progress(taskDone, dayTasks.length)}
                 </div>
-                <div className="stat">
+                <div className="stat" style={{ borderTopColor: '#847530' }}>
                   <span>HABITS COMPLETE</span>
                   <strong>
                     {habitDone}
@@ -1092,7 +1103,7 @@ function App() {
               </div>
               {dateStrip}
               <div className="dashboard-grid">
-                <section className="panel">
+                <section className="panel" style={{ borderTopColor: '#701939' }}>
                   <div className="section-head">
                     <div>
                       <div className="eyebrow">FOCUS</div>
@@ -1114,7 +1125,7 @@ function App() {
                   {taskForm}
                 </section>
                 <div className="stack-col">
-                  <section className="panel">
+                  <section className="panel" style={{ borderTopColor: '#626420' }}>
                     <div className="section-head">
                       <div>
                         <div className="eyebrow">RITUALS</div>
@@ -1126,7 +1137,7 @@ function App() {
                     </div>
                     {habitRows}
                   </section>
-                  <section className="panel capacity">
+                  <section className="panel capacity" style={{ borderTopColor: '#847530' }}>
                     <div className="eyebrow">CHECK IN WITH YOURSELF</div>
                     <h2>What's your capacity?</h2>
                     <div className="choice-grid">
@@ -1155,7 +1166,7 @@ function App() {
                   </section>
                 </div>
               </div>
-              <section className="panel" style={{ marginTop: 20, borderTopColor: 'var(--wine)' }}>
+              <section className="panel" style={{ marginTop: 20, borderTopColor: '#626420' }}>
                 <div className="section-head">
                   <div>
                     <div className="eyebrow">
@@ -1292,7 +1303,7 @@ function App() {
                   </button>
                 ))}
               </div>
-              <section className="panel cycle-panel">
+              <section className="panel cycle-panel" style={{ borderTopColor: '#626420' }}>
                 <div>
                   <div className="eyebrow">
                     CYCLE {cycle} / {fmt(cycleDate, { month: 'short', day: 'numeric' })} –{' '}
@@ -1343,8 +1354,12 @@ function App() {
                 </div>
               </section>
               <div className="goal-grid">
-                {activeGoals.map((g) => (
-                  <section className="panel goal-card" key={g.id}>
+                {activeGoals.map((g, idx) => (
+                  <section
+                    className="panel goal-card"
+                    key={g.id}
+                    style={{ borderTopColor: idx % 2 === 0 ? '#626420' : '#863C57' }}
+                  >
                     <div className="section-head">
                       <div className="eyebrow">{g.area}</div>
                       <button
@@ -1422,7 +1437,7 @@ function App() {
                   </section>
                 ))}
               </div>
-              <section className="panel">
+              <section className="panel" style={{ borderTopColor: '#847530' }}>
                 <h2>Add a cycle goal</h2>
                 <form
                   className="entry-form"
@@ -1453,7 +1468,7 @@ function App() {
                   </button>
                 </form>
               </section>
-              <section className="panel">
+              <section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="eyebrow">WEEK {week} REFLECTION</div>
                 <h2>What worked? What needs to change?</h2>
                 <textarea
@@ -1468,7 +1483,7 @@ function App() {
           {page === 'habits' && (
             <>
               {header('PHYSICAL & EMOTIONAL WELLNESS', 'The rituals', 'Consistency, not perfection.')}
-              <section className="panel">
+              <section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="section-head">
                   <h2>Weekly habit rhythm</h2>
                   <span className="muted">
@@ -1544,7 +1559,7 @@ function App() {
             <>
               {header('PRIVATE REFLECTIONS', 'My inner world', 'A place to be, not perform.')}
               <div className="journal-grid">
-                <section className="panel">
+                <section className="panel" style={{ borderTopColor: '#863C57' }}>
                   <div className="eyebrow">DAILY CHECK-IN</div>
                   <h2>How are you feeling?</h2>
                   <div className="choice-grid moods">
@@ -1584,7 +1599,7 @@ function App() {
                     {saveOk ? 'Saved automatically' : 'Not saved'}
                   </div>
                 </section>
-                <section className="panel">
+                <section className="panel" style={{ borderTopColor: '#626420' }}>
                   <div className="eyebrow">ARCHIVE</div>
                   <h2>Past entries</h2>
                   {Object.entries(data.journal)
@@ -1617,7 +1632,7 @@ function App() {
                   <small> / {data.quests.length}</small>
                 </strong>
               </div>
-              <section className="panel" style={{ borderTopColor: 'var(--wine)' }}>
+              <section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="section-head">
                   <div>
                     <div className="eyebrow">TIER 2 · REQUIRED SELF-DEVELOPMENT</div>
@@ -1657,7 +1672,7 @@ function App() {
                   ))}
                 </div>
               </section>
-              <section className="panel">
+              <section className="panel" style={{ borderTopColor: '#847530' }}>
                 <div className="section-head">
                   <h2>Your experiences</h2>
                   <div className="filters">
@@ -1763,7 +1778,7 @@ function App() {
           {page === 'calendar' && (
             <>
               {header('TIME & COMMITMENTS', 'Your calendar', 'One place for the days you are building.')}
-              <section className="panel">
+              <section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="section-head">
                   <h2>{fmt(date, { month: 'long', year: 'numeric' })}</h2>
                   <div className="filters" style={{ alignItems: 'center', gap: 6 }}>
@@ -1925,7 +1940,7 @@ function App() {
                   })}
                 </div>
               </section>
-              <section className="panel">
+              <section className="panel" style={{ borderTopColor: '#847530' }}>
                 <h2>{fmt(date, { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
                 {dayTasks.length ? dayTasks.map(taskRow) : <p className="empty">No local tasks for this day.</p>}
                 {taskForm}
@@ -1962,7 +1977,7 @@ function App() {
             <>
               {header('PREFERENCES & DATA', 'Make it yours', 'Your workspace, your rules.')}
               <div className="settings-grid">
-                <section className="panel">
+                <section className="panel" style={{ borderTopColor: '#626420' }}>
                   <h2>Personal preferences</h2>
                   <label className="field">
                     Your name
@@ -1988,7 +2003,7 @@ function App() {
                     new weekly logs; existing logs stay on their original dates.
                   </p>
                 </section>
-                <section className="panel">
+                <section className="panel" style={{ borderTopColor: '#863C57' }}>
                   <h2>Data & privacy</h2>
                   <p className="muted">
                     This version stores your data locally and syncs to your private Supabase database when signed in.
@@ -2036,7 +2051,7 @@ function App() {
                   {notice && <p role="status">{notice}</p>}
                 </section>
               </div>
-              <section className="panel">
+              <section className="panel" style={{ borderTopColor: '#847530' }}>
                 <h2>About this version</h2>
                 <p>
                   Master Vision OS v0.2 — Supabase-backed personal operating system. Goals and side quests are starter
