@@ -3,6 +3,7 @@ import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
 import { WorkoutTracker } from './health/WorkoutTracker';
 import { SleepRecoveryTracker } from './health/SleepRecoveryTracker';
 import { PcosSymptomBook } from './health/PcosSymptomBook';
+import { FoodNutritionDiary } from './health/FoodNutritionDiary';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
@@ -2002,7 +2003,7 @@ function App() {
                 ← Back to Health Center
               </button>
               {header('HEALTH CENTER · SUBPAGE', 'Food & Nutrition', 'Recipe diary, meal planning, and nutrition logs.')}
-              <p className="muted">Recipe diary and meal planning (#70) will live here.</p>
+              <FoodNutritionDiary />
               <PcosSymptomBook />
             </section>
           )}

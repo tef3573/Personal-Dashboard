@@ -10,24 +10,14 @@ export interface PcosEntry {
 
 const STORAGE_KEY = 'mv_health_pcos_journal_v1';
 
-const SEED_ENTRIES: PcosEntry[] = [
-  {
-    id: 'seed-pcos-1',
-    date: '2026-12-28',
-    cycleNotes: 'Day 14 · Mid-cycle shift, light cramping',
-    symptoms: 'Mild bloating after lunch, afternoon fatigue',
-    triggers: 'High-glycemic snack + short sleep',
-  },
-];
-
 function loadEntries(): PcosEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return SEED_ENTRIES;
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length ? parsed : SEED_ENTRIES;
+    return Array.isArray(parsed) ? parsed.filter((e) => e?.id !== 'seed-pcos-1') : [];
   } catch {
-    return SEED_ENTRIES;
+    return [];
   }
 }
 
@@ -55,7 +45,7 @@ export function PcosSymptomBook() {
     [entries]
   );
 
-  const activeEntry = sortedEntries[pageIndex] ?? sortedEntries[0];
+  const activeEntry = sortedEntries[pageIndex];
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -290,7 +280,9 @@ export function PcosSymptomBook() {
                   </span>
                 </div>
 
-                {activeEntry && (
+                {!activeEntry ? (
+                  <p style={{ margin: 0, color: '#78716c', fontSize: '13px' }}>No saved entries yet. Write your first entry on the left page.</p>
+                ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
                     <div style={{ fontFamily: 'monospace', fontWeight: 600, color: '#5c1d33' }}>
                       {activeEntry.date}
