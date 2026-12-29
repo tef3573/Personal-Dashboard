@@ -25,7 +25,7 @@ import {
   Moon,
   Trash2,
   LogOut,
-  RefreshCw,
+  RefreshCw, HeartPulse
 } from 'lucide-react';
 import { supabase } from './supabase/supabase';
 import './styles.css';
@@ -321,6 +321,7 @@ const nav = [
   { id: 'today', label: 'Command Center', icon: LayoutDashboard },
   { id: 'goals', label: '12 Week Year', icon: Target },
   { id: 'habits', label: 'Habits & Wellness', icon: CircleCheck },
+  { id: 'health', label: 'Health Center', icon: HeartPulse },
   { id: 'journal', label: 'Inner World', icon: BookOpen },
   { id: 'quests', label: 'Side Quest Club', icon: Compass },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
@@ -345,7 +346,7 @@ const emptyJournal: Journal = { mood: '', capacity: '', note: '' };
 function App() {
   const [data, setData] = useState<Data>(load);
   const [page, setPage] = useState('today');
-  const [habitsSubpage, setHabitsSubpage] = useState<'overview' | 'physical-wellness'>('overview');
+  const [healthSubpage, setHealthSubpage] = useState<'center' | 'food'>('center');
   const [date, setDate] = useState(today);
   const [cycle, setCycle] = useState(1);
   const [week, setWeek] = useState(1);
@@ -1493,26 +1494,9 @@ function App() {
               </section>
             </>
           )}
-          {page === 'habits' && habitsSubpage === 'physical-wellness' && (
-            <PhysicalWellnessDashboard
-              db={supabase ?? undefined}
-              userId={session?.user.id}
-              onBack={() => setHabitsSubpage('overview')}
-            />
-          )}
-          {page === 'habits' && habitsSubpage === 'overview' && (
+          {page === 'habits' && (
             <>
               {header('PHYSICAL & EMOTIONAL WELLNESS', 'The rituals', 'Consistency, not perfection.')}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
-                <button
-                  type="button"
-                  className="text-btn"
-                  onClick={() => setHabitsSubpage('physical-wellness')}
-                >
-                  Physical Wellness →
-                </button>
-              </div>
-              <AppleHealthImport key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
               <section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="section-head">
                   <h2>Weekly habit rhythm</h2>
@@ -2003,8 +1987,72 @@ function App() {
               </section>
             </>
           )}
+
+          {page === 'health' && healthSubpage === 'food' && (
+            <section className="panel" style={{ borderLeft: '4px solid #5c1d33' }}>
+              <button
+                type="button"
+                className="text-btn"
+                onClick={() => setHealthSubpage('center')}
+                style={{ marginBottom: '8px' }}
+              >
+                ← Back to Health Center
+              </button>
+              {header('HEALTH CENTER · SUBPAGE', 'Food & Nutrition', 'Recipe diary, meal planning, and nutrition logs.')}
+              <p className="muted">Recipe diary and meal planning (#70) will live here.</p>
+            </section>
+          )}
+          {page === 'health' && healthSubpage === 'center' && (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
+                {header('HEALTH CENTER', 'Body, recovery & care', 'Physical wellness, workouts, sleep, PCOS symptoms, and medical appointments.')}
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => setHealthSubpage('food')}
+                  style={{ marginBottom: '16px' }}
+                >
+                  Food & Nutrition →
+                </button>
+              </div>
+              <PhysicalWellnessDashboard
+                db={supabase ?? undefined}
+                userId={session?.user.id}
+                onBack={() => navigate('habits')}
+              />
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                  gap: '16px',
+                  marginTop: '20px',
+                }}
+              >
+                {[
+                  { title: 'Workout & Strength Progression', issue: '#67', desc: 'Progressive overload and training log.' },
+                  { title: 'Sleep & Recovery', issue: '#68', desc: 'Sleep stages, duration, and recovery trends.' },
+                  { title: 'PCOS Symptom Journal', issue: '#69', desc: 'Cycle notes, symptoms, and triggers.' },
+                  { title: 'Medical Appointment Tracker', issue: '#71', desc: 'Upcoming visits, labs, and follow-ups.' },
+                ].map((card) => (
+                  <section
+                    key={card.issue}
+                    className="panel"
+                    style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.14)', padding: '16px 18px' }}
+                  >
+                    <div style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#5c1d33', fontWeight: 600 }}>
+                      Planned · {card.issue}
+                    </div>
+                    <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '18px', margin: '4px 0 6px' }}>{card.title}</h3>
+                    <p style={{ margin: 0, fontSize: '13px', color: '#57534e' }}>{card.desc}</p>
+                  </section>
+                ))}
+              </div>
+            </>
+          )}
+
           {page === 'settings' && (
             <>
+              <AppleHealthImport key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
               {header('PREFERENCES & DATA', 'Make it yours', 'Your workspace, your rules.')}
               <div className="settings-grid">
                 <section className="panel" style={{ borderTopColor: '#626420' }}>
