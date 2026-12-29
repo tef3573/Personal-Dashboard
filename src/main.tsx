@@ -2,6 +2,7 @@ import { AppleHealthImport } from './health/AppleHealthImport';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
 import { WorkoutTracker } from './health/WorkoutTracker';
 import { SleepRecoveryTracker } from './health/SleepRecoveryTracker';
+import { PcosSymptomBook } from './health/PcosSymptomBook';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
@@ -2002,6 +2003,7 @@ function App() {
               </button>
               {header('HEALTH CENTER · SUBPAGE', 'Food & Nutrition', 'Recipe diary, meal planning, and nutrition logs.')}
               <p className="muted">Recipe diary and meal planning (#70) will live here.</p>
+              <PcosSymptomBook />
             </section>
           )}
           {page === 'health' && healthSubpage === 'center' && (
@@ -2041,7 +2043,6 @@ function App() {
                 }}
               >
                 {[
-                  { title: 'PCOS Symptom Journal', issue: '#69', desc: 'Cycle notes, symptoms, and triggers.' },
                   { title: 'Medical Appointment Tracker', issue: '#71', desc: 'Upcoming visits, labs, and follow-ups.' },
                 ].map((card) => (
                   <section
