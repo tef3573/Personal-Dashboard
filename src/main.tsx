@@ -72,6 +72,36 @@ const fmt = (s: string, opts: Intl.DateTimeFormatOptions) => fromKey(s).toLocale
 const today = () => dayKey(new Date());
 const weekStart = (s: string) => shift(s, -((fromKey(s).getDay() + 6) % 7));
 
+function shortPriority(priority?: string): string {
+  const p = (priority || '').toLowerCase();
+  if (p.includes('high')) return 'HIGH';
+  if (p.includes('medium') || p.includes('med')) return 'MED';
+  if (p.includes('low')) return 'LOW';
+  return '';
+}
+
+function pillColors(priority: string | undefined, isDark: boolean): { bg: string; fg: string } {
+  const p = (priority || '').toLowerCase();
+  if (p.includes('high')) {
+    return isDark
+      ? { bg: 'rgba(186, 62, 92, 0.35)', fg: '#ffd6df' }
+      : { bg: '#f8d7e0', fg: '#7c1d37' };
+  }
+  if (p.includes('medium') || p.includes('med')) {
+    return isDark
+      ? { bg: 'rgba(142, 98, 178, 0.35)', fg: '#ebd9ff' }
+      : { bg: '#ece2f8', fg: '#4f2d7f' };
+  }
+  if (p.includes('low')) {
+    return isDark
+      ? { bg: 'rgba(92, 130, 168, 0.32)', fg: '#d6e9ff' }
+      : { bg: '#e3eef8', fg: '#234a6e' };
+  }
+  return isDark
+    ? { bg: 'rgba(255, 255, 255, 0.12)', fg: '#f4eef0' }
+    : { bg: '#efe8ea', fg: '#4a3037' };
+}
+
 const areas = [
   'Physical Health',
   'Mental Health',
@@ -349,6 +379,8 @@ function App() {
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const skipNextSync = useRef(true);
+
+  const isDark = data.theme === 'dark';
 
   const fetchNotion = async (source: 'master-tasks' | 'uni-tasks' | 'exams' = notionSource) => {
     setNotionLoading(true);
@@ -1785,10 +1817,27 @@ function App() {
                     </div>
                   ))}
                   {Array.from({ length: 42 }, (_, i) => shift(weekStart(date.slice(0, 7) + '-01'), i)).map((dt) => {
-                    const localCount = data.tasks.filter((t) => t.date === dt).length;
-                    const notionCount = filteredNotionItems.filter(
+                    const localForDay = data.tasks.filter((t) => t.date === dt);
+                    const notionForDay = filteredNotionItems.filter(
                       (item) => item.date && item.date.slice(0, 10) === dt
-                    ).length;
+                    );
+                    const pills = [
+                      ...notionForDay.map((item) => ({
+                        id: `n-${item.id}`,
+                        priority: shortPriority(item.priority),
+                        rawPriority: item.priority,
+                        label: item.text,
+                      })),
+                      ...localForDay.map((t) => ({
+                        id: `t-${t.id}`,
+                        priority: t.priority ? 'PRIORITY' : '',
+                        rawPriority: t.priority ? 'high' : '',
+                        label: t.text,
+                      })),
+                    ];
+                    const visible = pills.slice(0, 3);
+                    const extra = pills.length - visible.length;
+
                     return (
                       <button
                         key={dt}
@@ -1796,10 +1845,50 @@ function App() {
                         className={`calendar-day ${dt === date ? 'active' : ''} ${
                           dt.slice(0, 7) !== date.slice(0, 7) ? 'outside' : ''
                         }`}
+                        style={{
+                          alignItems: 'stretch',
+                          justifyContent: 'flex-start',
+                          textAlign: 'left',
+                          gap: 3,
+                          minWidth: 0,
+                          overflow: 'hidden',
+                        }}
                       >
                         <strong>{fromKey(dt).getDate()}</strong>
-                        {localCount > 0 && <small>{localCount} task(s)</small>}
-                        {notionCount > 0 && <small style={{ opacity: 0.85 }}>{notionCount} Notion</small>}
+                        {visible.map((pill) => {
+                          const colors = pillColors(pill.rawPriority, isDark);
+                          return (
+                            <span
+                              key={pill.id}
+                              title={pill.priority ? `${pill.priority} · ${pill.label}` : pill.label}
+                              style={{
+                                display: 'block',
+                                width: '100%',
+                                fontSize: 10,
+                                lineHeight: 1.3,
+                                padding: '2px 5px',
+                                borderRadius: 4,
+                                background: colors.bg,
+                                color: colors.fg,
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              {pill.priority ? (
+                                <>
+                                  <strong style={{ fontWeight: 700, marginRight: 4 }}>{pill.priority}</strong>
+                                  {pill.label}
+                                </>
+                              ) : (
+                                pill.label
+                              )}
+                            </span>
+                          );
+                        })}
+                        {extra > 0 && (
+                          <small style={{ fontSize: 10, opacity: 0.75, paddingLeft: 2 }}>+{extra} more</small>
+                        )}
                       </button>
                     );
                   })}
