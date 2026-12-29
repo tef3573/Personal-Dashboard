@@ -19,11 +19,11 @@ import {
   Download,
   Upload,
   Check,
-  Sparkles,
   Sun,
   Moon,
   Trash2,
   LogOut,
+  RefreshCw,
 } from 'lucide-react';
 import { supabase } from './supabase/supabase';
 import './styles.css';
@@ -35,6 +35,16 @@ type Goal = { id: string; area: string; title: string; cycle: number; tactics: T
 type Quest = { id: string; text: string; category: string; done: boolean };
 type SoloDate = { id: string; month: string; title: string; energy: 'Low' | 'Medium' | 'High'; done: boolean };
 type Journal = { mood: string; capacity: string; note: string };
+type NotionItem = {
+  id: string;
+  source: string;
+  text: string;
+  date: string;
+  done: boolean;
+  priority: string;
+  status: string;
+  url: string;
+};
 type Data = {
   tasks: Task[];
   habits: Habit[];
@@ -281,6 +291,12 @@ const themes = [
   'Consolidation & Embodiment',
 ];
 
+const notionSources: { id: 'master-tasks' | 'uni-tasks' | 'exams'; label: string }[] = [
+  { id: 'master-tasks', label: 'Master Task' },
+  { id: 'uni-tasks', label: 'Uni Tasks' },
+  { id: 'exams', label: 'Exams' },
+];
+
 const emptyJournal: Journal = { mood: '', capacity: '', note: '' };
 
 function App() {
@@ -311,6 +327,12 @@ function App() {
   const [editTime, setEditTime] = useState('');
   const [editPriority, setEditPriority] = useState(false);
 
+  // Read-only Notion sync state
+  const [notionSource, setNotionSource] = useState<'master-tasks' | 'uni-tasks' | 'exams'>('master-tasks');
+  const [notionItems, setNotionItems] = useState<NotionItem[]>([]);
+  const [notionLoading, setNotionLoading] = useState(false);
+  const [notionError, setNotionError] = useState('');
+
   // Supabase Auth & Cloud Sync state
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(!supabase);
@@ -321,6 +343,28 @@ function App() {
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const skipNextSync = useRef(true);
+
+  const fetchNotion = async (source: 'master-tasks' | 'uni-tasks' | 'exams' = notionSource) => {
+    setNotionLoading(true);
+    setNotionError('');
+    try {
+      const res = await fetch(`/api/notion?db=${encodeURIComponent(source)}`);
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error || `Notion sync failed (${res.status})`);
+      }
+      setNotionItems(Array.isArray(json.items) ? json.items : []);
+    } catch (err: any) {
+      setNotionError(err?.message || 'Could not load Notion items.');
+      setNotionItems([]);
+    } finally {
+      setNotionLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotion(notionSource);
+  }, [notionSource]);
 
   useEffect(() => {
     try {
@@ -335,7 +379,6 @@ function App() {
     document.documentElement.dataset.theme = data.theme;
   }, [data.theme]);
 
-  // Close mobile drawer on Escape
   useEffect(() => {
     if (!mobile) return;
     const onKey = (e: KeyboardEvent) => {
@@ -345,7 +388,6 @@ function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [mobile]);
 
-  // Listen for Supabase Auth session
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data: { session: s } }) => {
@@ -361,7 +403,6 @@ function App() {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Load from Supabase on login (migrates localStorage if cloud row doesn't exist yet)
   useEffect(() => {
     if (!supabase || !session?.user) return;
     let cancelled = false;
@@ -399,7 +440,6 @@ function App() {
     };
   }, [session?.user?.id]);
 
-  // Debounced auto-save to Supabase
   useEffect(() => {
     const sb = supabase;
     if (!sb || !session?.user || !cloudReady) return;
@@ -437,7 +477,6 @@ function App() {
     setSyncStatus('idle');
   };
 
-  // Black Nouveau Login Gate
   if (supabase && !authReady) {
     return (
       <div
@@ -957,6 +996,68 @@ function App() {
                   </section>
                 </div>
               </div>
+              <section className="panel" style={{ marginTop: 20, borderTopColor: 'var(--wine)' }}>
+                <div className="section-head">
+                  <div>
+                    <div className="eyebrow">READ-ONLY SYNC</div>
+                    <h2>Synced from Notion</h2>
+                  </div>
+                  <div className="filters" style={{ alignItems: 'center', gap: 6 }}>
+                    {notionSources.map((s) => (
+                      <button
+                        key={s.id}
+                        className={notionSource === s.id ? 'active' : ''}
+                        onClick={() => setNotionSource(s.id)}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                    <button
+                      className="icon-btn small"
+                      aria-label="Refresh Notion sync"
+                      onClick={() => fetchNotion(notionSource)}
+                      disabled={notionLoading}
+                    >
+                      <RefreshCw size={15} />
+                    </button>
+                  </div>
+                </div>
+                {notionLoading ? (
+                  <p className="empty">Syncing from Notion…</p>
+                ) : notionError ? (
+                  <p className="empty" role="alert">
+                    {notionError}
+                  </p>
+                ) : notionItems.length ? (
+                  <div className="items">
+                    {notionItems.slice(0, 12).map((item) => (
+                      <div className="task-row" key={item.id}>
+                        <span className={`check ${item.done ? 'checked' : ''}`} aria-hidden="true">
+                          {item.done && <Check size={14} />}
+                        </span>
+                        <div className="task-content">
+                          <span className={item.done ? 'strike' : ''}>{item.text}</span>
+                          {item.priority && <span className="tiny-tag">{item.priority}</span>}
+                        </div>
+                        {item.date && <span className="muted time">{item.date.slice(0, 10)}</span>}
+                        {item.url && (
+                          <a
+                            className="icon-btn small"
+                            href={item.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Open ${item.text} in Notion`}
+                          >
+                            <ArrowUpRight size={15} />
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="empty">No items returned from this Notion database.</p>
+                )}
+              </section>
             </>
           )}
           {page === 'goals' && (
