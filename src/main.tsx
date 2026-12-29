@@ -1495,6 +1495,7 @@ function App() {
           )}
           {page === 'habits' && habitsSubpage === 'physical-wellness' && (
             <PhysicalWellnessDashboard
+              db={supabase ?? undefined}
               userId={session?.user.id}
               onBack={() => setHabitsSubpage('overview')}
             />
@@ -1511,7 +1512,7 @@ function App() {
                   Physical Wellness →
                 </button>
               </div>
-              <AppleHealthImport key={session?.user.id} userId={session?.user.id} />
+              <AppleHealthImport key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
               <section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="section-head">
                   <h2>Weekly habit rhythm</h2>
