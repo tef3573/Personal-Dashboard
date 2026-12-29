@@ -2,6 +2,7 @@ import { AppleHealthImport } from './health/AppleHealthImport';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
 import { WorkoutTracker } from './health/WorkoutTracker';
 import { SleepRecoveryTracker } from './health/SleepRecoveryTracker';
+import { MedicalAppointmentTracker } from './health/MedicalAppointmentTracker';
 import { PcosSymptomBook } from './health/PcosSymptomBook';
 import { FoodNutritionDiary } from './health/FoodNutritionDiary';
 import React, { useEffect, useRef, useState } from 'react';
@@ -2035,6 +2036,7 @@ function App() {
               />
               <WorkoutTracker />
               <SleepRecoveryTracker db={supabase ?? undefined} userId={session?.user.id} />
+              <MedicalAppointmentTracker />
               <div
                 style={{
                   display: 'grid',
@@ -2043,21 +2045,7 @@ function App() {
                   marginTop: '20px',
                 }}
               >
-                {[
-                  { title: 'Medical Appointment Tracker', issue: '#71', desc: 'Upcoming visits, labs, and follow-ups.' },
-                ].map((card) => (
-                  <section
-                    key={card.issue}
-                    className="panel"
-                    style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.14)', padding: '16px 18px' }}
-                  >
-                    <div style={{ fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#5c1d33', fontWeight: 600 }}>
-                      Planned · {card.issue}
-                    </div>
-                    <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '18px', margin: '4px 0 6px' }}>{card.title}</h3>
-                    <p style={{ margin: 0, fontSize: '13px', color: '#57534e' }}>{card.desc}</p>
-                  </section>
-                ))}
+                null
               </div>
             </>
           )}
