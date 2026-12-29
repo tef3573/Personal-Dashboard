@@ -1,3 +1,4 @@
+import { standardizeMeasurement } from "./units.ts";
 import { buildDedupKey, deduplicateHealthEvents, normalizeHealthSource } from "./dedup.ts";
 import { SaxesParser } from 'saxes';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -164,7 +165,10 @@ export async function saveHealth(db:SupabaseClient,user_id:string,file:Blob,prog
         const identity=JSON.stringify([sample.kind,sample.label,sample.starts_at,sample.ends_at,sample.amount,sample.unit]);
         const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity));
         const record_key='xml1:'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-        const numericVal=typeof sample.amount==='number'?sample.amount:Number(sample.amount??0);
+        const rawNumericVal=typeof sample.amount==='number'?sample.amount:Number(sample.amount??0);
+        const standardized=sample.unit?standardizeMeasurement(rawNumericVal,String(sample.unit),String(sample.label??sample.kind)):null;
+        const numericVal=standardized?standardized.amount:rawNumericVal;
+        if(standardized){sample.amount=standardized.amount;sample.unit=standardized.unit;}
         const candidate={
           userId:user_id,
           metricType:String(sample.label??sample.kind),
