@@ -1,6 +1,7 @@
 import { AppleHealthImport } from './health/AppleHealthImport';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
 import { WorkoutTracker } from './health/WorkoutTracker';
+import { SleepRecoveryTracker } from './health/SleepRecoveryTracker';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
@@ -2030,6 +2031,7 @@ function App() {
                 onBack={() => navigate('habits')}
               />
               <WorkoutTracker />
+              <SleepRecoveryTracker db={supabase ?? undefined} userId={session?.user.id} />
               <div
                 style={{
                   display: 'grid',
@@ -2039,7 +2041,6 @@ function App() {
                 }}
               >
                 {[
-                  { title: 'Sleep & Recovery', issue: '#68', desc: 'Sleep stages, duration, and recovery trends.' },
                   { title: 'PCOS Symptom Journal', issue: '#69', desc: 'Cycle notes, symptoms, and triggers.' },
                   { title: 'Medical Appointment Tracker', issue: '#71', desc: 'Upcoming visits, labs, and follow-ups.' },
                 ].map((card) => (
