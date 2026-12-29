@@ -1,5 +1,6 @@
 import { AppleHealthImport } from './health/AppleHealthImport';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
+import { WorkoutTracker } from './health/WorkoutTracker';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
@@ -2028,6 +2029,7 @@ function App() {
                 userId={session?.user.id}
                 onBack={() => navigate('habits')}
               />
+              <WorkoutTracker />
               <div
                 style={{
                   display: 'grid',
@@ -2037,7 +2039,6 @@ function App() {
                 }}
               >
                 {[
-                  { title: 'Workout & Strength Progression', issue: '#67', desc: 'Progressive overload and training log.' },
                   { title: 'Sleep & Recovery', issue: '#68', desc: 'Sleep stages, duration, and recovery trends.' },
                   { title: 'PCOS Symptom Journal', issue: '#69', desc: 'Cycle notes, symptoms, and triggers.' },
                   { title: 'Medical Appointment Tracker', issue: '#71', desc: 'Upcoming visits, labs, and follow-ups.' },
