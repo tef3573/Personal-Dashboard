@@ -48,28 +48,61 @@ export function AppleHealthImport({ db, userId }: Props) {
   return (
     <section
       aria-label="Apple Health Import"
-      className="rounded-xl border border-[#5c1d33]/15 bg-[#fbf8f3] px-5 py-4 shadow-xs"
+      style={{
+        backgroundColor: '#f6f1e7',
+        border: '1px solid rgba(92, 29, 51, 0.22)',
+        borderLeft: '4px solid #5c1d33',
+        borderRadius: '12px',
+        padding: '18px 22px',
+        margin: '16px 0 24px',
+        color: '#1c1917',
+      }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#5c1d33]" />
-            <span className="text-[11px] font-medium tracking-[0.14em] text-[#5c1d33] uppercase">
-              Connected Sources · Private Device Parse
-            </span>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px',
+        }}
+      >
+        <div style={{ maxWidth: '640px' }}>
+          <div
+            style={{
+              fontSize: '11px',
+              fontWeight: 600,
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: '#5c1d33',
+              marginBottom: '4px',
+            }}
+          >
+            Connected Sources · Private Device Parse
           </div>
-          <h2 className="font-serif text-xl text-[#1c1917]">Apple Health</h2>
-          <p className="text-sm text-[#57534e]">
-            Import an unzipped export to sync VeSync, Apple Health, and MyFitnessPal with automatic deduping and unit normalization.
+          <h2
+            style={{
+              fontFamily: 'Georgia, "Times New Roman", serif',
+              fontSize: '22px',
+              fontWeight: 500,
+              margin: '0 0 4px',
+              color: '#1c1917',
+            }}
+          >
+            Apple Health
+          </h2>
+          <p style={{ margin: 0, fontSize: '14px', color: '#57534e', lineHeight: 1.45 }}>
+            Unzip your export and import <code>export.xml</code> to sync VeSync, Apple Health, and
+            MyFitnessPal with automatic deduping and unit normalization.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div>
           <input
             ref={inputRef}
             type="file"
             accept=".xml,text/xml"
-            className="hidden"
+            style={{ display: 'none' }}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void handleFile(f);
@@ -79,22 +112,58 @@ export function AppleHealthImport({ db, userId }: Props) {
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="rounded-lg bg-[#5c1d33] px-3.5 py-2 text-xs font-medium text-[#fbf8f3] transition hover:bg-[#471527] disabled:opacity-50"
+            style={{
+              backgroundColor: '#5c1d33',
+              color: '#fbf8f3',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '10px 16px',
+              fontSize: '13px',
+              fontWeight: 600,
+              cursor: busy ? 'wait' : 'pointer',
+              opacity: busy ? 0.65 : 1,
+              whiteSpace: 'nowrap',
+            }}
           >
-            {busy ? 'Importing…' : 'Import XML'}
+            {busy ? 'Importing…' : 'Choose XML File'}
           </button>
         </div>
       </div>
 
       {(fileName || status || sources.length > 0) && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#5c1d33]/10 pt-3 text-xs text-[#57534e]">
-          <div className="flex flex-wrap items-center gap-2">
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            marginTop: '14px',
+            paddingTop: '12px',
+            borderTop: '1px solid rgba(92, 29, 51, 0.14)',
+            fontSize: '12px',
+            color: '#57534e',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
             {sources.length > 0 && (
-              <span className="rounded-full bg-[#5c1d33]/10 px-2.5 py-0.5 font-medium text-[#5c1d33]">
+              <span
+                style={{
+                  backgroundColor: 'rgba(92, 29, 51, 0.12)',
+                  color: '#5c1d33',
+                  borderRadius: '999px',
+                  padding: '3px 10px',
+                  fontWeight: 600,
+                }}
+              >
                 {formatProvenanceBadge(primarySource, alternateSources)}
               </span>
             )}
-            {fileName && <span className="font-mono text-[11px] text-[#78716c]">{fileName}</span>}
+            {fileName && (
+              <span style={{ fontFamily: 'ui-monospace, SFMono-Regular, monospace', fontSize: '11px' }}>
+                {fileName}
+              </span>
+            )}
           </div>
           {status && <span>{status}</span>}
         </div>
