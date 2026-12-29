@@ -1,4 +1,5 @@
 import { AppleHealthImport } from './health/AppleHealthImport';
+import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
@@ -344,6 +345,7 @@ const emptyJournal: Journal = { mood: '', capacity: '', note: '' };
 function App() {
   const [data, setData] = useState<Data>(load);
   const [page, setPage] = useState('today');
+  const [habitsSubpage, setHabitsSubpage] = useState<'overview' | 'physical-wellness'>('overview');
   const [date, setDate] = useState(today);
   const [cycle, setCycle] = useState(1);
   const [week, setWeek] = useState(1);
@@ -1491,9 +1493,24 @@ function App() {
               </section>
             </>
           )}
-          {page === 'habits' && (
+          {page === 'habits' && habitsSubpage === 'physical-wellness' && (
+            <PhysicalWellnessDashboard
+              userId={session?.user.id}
+              onBack={() => setHabitsSubpage('overview')}
+            />
+          )}
+          {page === 'habits' && habitsSubpage === 'overview' && (
             <>
               {header('PHYSICAL & EMOTIONAL WELLNESS', 'The rituals', 'Consistency, not perfection.')}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => setHabitsSubpage('physical-wellness')}
+                >
+                  Physical Wellness →
+                </button>
+              </div>
               <AppleHealthImport key={session?.user.id} userId={session?.user.id} />
               <section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="section-head">
