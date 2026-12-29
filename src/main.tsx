@@ -356,7 +356,8 @@ function App() {
       if (!res.ok) {
         throw new Error(json?.error || `Notion sync failed (${res.status})`);
       }
-      setNotionItems(Array.isArray(json.items) ? json.items : []);
+      const openOnly = (Array.isArray(json.items) ? json.items : []).filter((item: NotionItem) => !item.done);
+      setNotionItems(openOnly);
     } catch (err: any) {
       setNotionError(err?.message || 'Could not load Notion items.');
       setNotionItems([]);
@@ -365,20 +366,21 @@ function App() {
     }
   };
 
-  const toggleNotionItem = async (item: NotionItem) => {
-    const nextDone = !item.done;
-    setNotionItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, done: nextDone } : x)));
+  // Checking off a Notion task marks it Done in Notion and removes it from the list immediately
+  const completeNotionItem = async (item: NotionItem) => {
+    const previous = notionItems;
+    setNotionItems((prev) => prev.filter((x) => x.id !== item.id));
     setNotionError('');
     try {
       const res = await fetch('/api/notion', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pageId: item.id, source: notionSource, done: nextDone }),
+        body: JSON.stringify({ pageId: item.id, source: notionSource, done: true }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message || json?.error || `Update failed (${res.status})`);
     } catch (err: any) {
-      setNotionItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, done: item.done } : x)));
+      setNotionItems(previous);
       setNotionError(err?.message || 'Could not update Notion item.');
     }
   };
@@ -614,6 +616,7 @@ function App() {
   const dayTasks = data.tasks
     .filter((t) => t.date === date)
     .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+  const dayNotion = notionItems.filter((item) => item.date && item.date.slice(0, 10) === date);
   const taskDone = dayTasks.filter((t) => t.done).length;
   const habitDone = data.habits.filter((h) => h.days.includes(date)).length;
   const journal = data.journal[date] || emptyJournal;
@@ -791,6 +794,33 @@ function App() {
     </div>
   );
 
+  const notionRow = (item: NotionItem) => (
+    <div className="task-row" key={item.id}>
+      <button
+        className="check"
+        aria-label={`Complete and archive ${item.text}`}
+        title="Check off to mark Done in Notion and remove from list"
+        onClick={() => completeNotionItem(item)}
+      />
+      <div className="task-content">
+        <span>{item.text}</span>
+        {item.priority && <span className="tiny-tag">{item.priority}</span>}
+      </div>
+      {item.date && <span className="muted time">{item.date.slice(0, 10)}</span>}
+      {item.url && (
+        <a
+          className="icon-btn small"
+          href={item.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${item.text} in Notion`}
+        >
+          <ArrowUpRight size={15} />
+        </a>
+      )}
+    </div>
+  );
+
   const taskForm = (
     <form className="entry-form" onSubmit={addTask}>
       <input
@@ -855,7 +885,8 @@ function App() {
         <button key={dt} className={dt === date ? 'active' : ''} onClick={() => setDate(dt)}>
           <span>{fmt(dt, { weekday: 'short' })}</span>
           <strong>{fromKey(dt).getDate()}</strong>
-          {data.tasks.some((t) => t.date === dt) && <i />}
+          {(data.tasks.some((t) => t.date === dt) ||
+            notionItems.some((item) => item.date && item.date.slice(0, 10) === dt)) && <i />}
         </button>
       ))}
     </div>
@@ -1051,7 +1082,7 @@ function App() {
               <section className="panel" style={{ marginTop: 20, borderTopColor: 'var(--wine)' }}>
                 <div className="section-head">
                   <div>
-                    <div className="eyebrow">READ / WRITE SYNC</div>
+                    <div className="eyebrow">READ / WRITE SYNC · OPEN ONLY</div>
                     <h2>Synced from Notion</h2>
                   </div>
                   <div className="filters" style={{ alignItems: 'center', gap: 6 }}>
@@ -1082,37 +1113,9 @@ function App() {
                 {notionLoading ? (
                   <p className="empty">Syncing from Notion…</p>
                 ) : notionItems.length ? (
-                  <div className="items">
-                    {notionItems.slice(0, 12).map((item) => (
-                      <div className="task-row" key={item.id}>
-                        <button
-                          className={`check ${item.done ? 'checked' : ''}`}
-                          aria-label={`${item.done ? 'Uncheck' : 'Complete'} ${item.text}`}
-                          onClick={() => toggleNotionItem(item)}
-                        >
-                          {item.done && <Check size={14} />}
-                        </button>
-                        <div className="task-content">
-                          <span className={item.done ? 'strike' : ''}>{item.text}</span>
-                          {item.priority && <span className="tiny-tag">{item.priority}</span>}
-                        </div>
-                        {item.date && <span className="muted time">{item.date.slice(0, 10)}</span>}
-                        {item.url && (
-                          <a
-                            className="icon-btn small"
-                            href={item.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`Open ${item.text} in Notion`}
-                          >
-                            <ArrowUpRight size={15} />
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  <div className="items">{notionItems.slice(0, 12).map(notionRow)}</div>
                 ) : (
-                  <p className="empty">No items returned from this Notion database.</p>
+                  <p className="empty">All caught up—no open items in this Notion database.</p>
                 )}
                 <form className="entry-form" onSubmit={addNotionItem} style={{ marginTop: 14 }}>
                   <input
@@ -1660,25 +1663,37 @@ function App() {
                       {d}
                     </div>
                   ))}
-                  {Array.from({ length: 42 }, (_, i) => shift(weekStart(date.slice(0, 7) + '-01'), i)).map((dt) => (
-                    <button
-                      key={dt}
-                      onClick={() => setDate(dt)}
-                      className={`calendar-day ${dt === date ? 'active' : ''} ${
-                        dt.slice(0, 7) !== date.slice(0, 7) ? 'outside' : ''
-                      }`}
-                    >
-                      <strong>{fromKey(dt).getDate()}</strong>
-                      {data.tasks.filter((t) => t.date === dt).length > 0 && (
-                        <small>{data.tasks.filter((t) => t.date === dt).length} task(s)</small>
-                      )}
-                    </button>
-                  ))}
+                  {Array.from({ length: 42 }, (_, i) => shift(weekStart(date.slice(0, 7) + '-01'), i)).map((dt) => {
+                    const localCount = data.tasks.filter((t) => t.date === dt).length;
+                    const notionCount = notionItems.filter(
+                      (item) => item.date && item.date.slice(0, 10) === dt
+                    ).length;
+                    return (
+                      <button
+                        key={dt}
+                        onClick={() => setDate(dt)}
+                        className={`calendar-day ${dt === date ? 'active' : ''} ${
+                          dt.slice(0, 7) !== date.slice(0, 7) ? 'outside' : ''
+                        }`}
+                      >
+                        <strong>{fromKey(dt).getDate()}</strong>
+                        {localCount > 0 && <small>{localCount} task(s)</small>}
+                        {notionCount > 0 && <small style={{ opacity: 0.85 }}>{notionCount} Notion</small>}
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
               <section className="panel">
                 <h2>{fmt(date, { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
                 {dayTasks.length ? dayTasks.map(taskRow) : <p className="empty">No tasks for this day.</p>}
+                {dayNotion.length > 0 && (
+                  <>
+                    <div className="section-divider" />
+                    <div className="eyebrow">NOTION · {notionSources.find((s) => s.id === notionSource)?.label}</div>
+                    <div className="items">{dayNotion.map(notionRow)}</div>
+                  </>
+                )}
                 {taskForm}
               </section>
             </>
