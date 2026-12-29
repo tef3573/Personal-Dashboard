@@ -72,6 +72,16 @@ const fmt = (s: string, opts: Intl.DateTimeFormatOptions) => fromKey(s).toLocale
 const today = () => dayKey(new Date());
 const weekStart = (s: string) => shift(s, -((fromKey(s).getDay() + 6) % 7));
 
+function formatTime(t: string): string {
+  if (!t) return '';
+  const [hStr, mStr] = t.split(':');
+  const h = Number(hStr);
+  if (!Number.isFinite(h) || mStr === undefined) return t;
+  const period = h >= 12 ? 'PM' : 'AM';
+  const hour12 = h % 12 || 12;
+  return `${hour12}:${mStr.padStart(2, '0')} ${period}`;
+}
+
 function shortPriority(priority?: string): string {
   const p = (priority || '').toLowerCase();
   if (p.includes('high')) return 'HIGH';
@@ -841,7 +851,7 @@ function App() {
             <span className={t.done ? 'strike' : ''}>{t.text}</span>
             {t.priority && <span className="tiny-tag">Priority</span>}
           </div>
-          {t.time && <span className="muted time">{t.time}</span>}
+          {t.time && <span className="muted time">{formatTime(t.time)}</span>}
           <button
             className="icon-btn small"
             aria-label={`Edit ${t.text}`}
