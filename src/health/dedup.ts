@@ -2,11 +2,11 @@ export type HealthSourceName = 'vesync' | 'apple_health' | 'myfitnesspal' | 'man
 
 export interface HealthEventCandidate {
   userId: string;
-  metricType: string; // e.g. 'body_mass', 'body_fat_pct', 'bmi', 'lean_body_mass', 'height'
+  metricType: string;
   source: HealthSourceName;
-  recordedAt: string; // ISO timestamp
-  value: number; // already standardized to canonical unit (e.g. kg, cm, %)
-  bucketMinutes?: number; // default 1440 (same-day) for scale/body-comp, 5 for workouts
+  recordedAt: string;
+  value: number;
+  bucketMinutes?: number;
 }
 
 const SOURCE_PRIORITY: Record<HealthSourceName, number> = {
