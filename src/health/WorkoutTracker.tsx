@@ -200,99 +200,116 @@ export function WorkoutTracker() {
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-          gap: '8px',
+          gap: '10px',
+          alignItems: 'end',
           marginBottom: '16px',
         }}
       >
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          aria-label="Workout date"
-          style={{
-            backgroundColor: '#fbf8f3',
-            border: '1px solid rgba(92, 29, 51, 0.2)',
-            borderRadius: '8px',
-            padding: '8px 10px',
-            fontSize: '13px',
-          }}
-        />
-        <input
-          type="text"
-          placeholder="Exercise (e.g. Squat)"
-          value={exercise}
-          onChange={(e) => setExercise(e.target.value)}
-          aria-label="Exercise name"
-          required
-          style={{
-            backgroundColor: '#fbf8f3',
-            border: '1px solid rgba(92, 29, 51, 0.2)',
-            borderRadius: '8px',
-            padding: '8px 10px',
-            fontSize: '13px',
-          }}
-        />
-        <input
-          type="number"
-          min={1}
-          placeholder="Sets"
-          value={sets}
-          onChange={(e) => setSets(e.target.value)}
-          aria-label="Sets"
-          style={{
-            backgroundColor: '#fbf8f3',
-            border: '1px solid rgba(92, 29, 51, 0.2)',
-            borderRadius: '8px',
-            padding: '8px 10px',
-            fontSize: '13px',
-          }}
-        />
-        <input
-          type="number"
-          min={1}
-          placeholder="Reps"
-          value={reps}
-          onChange={(e) => setReps(e.target.value)}
-          aria-label="Reps"
-          style={{
-            backgroundColor: '#fbf8f3',
-            border: '1px solid rgba(92, 29, 51, 0.2)',
-            borderRadius: '8px',
-            padding: '8px 10px',
-            fontSize: '13px',
-          }}
-        />
-        <input
-          type="number"
-          step="any"
-          placeholder="Weight"
-          value={weight}
-          onChange={(e) => setWeight(e.target.value)}
-          aria-label="Weight"
-          required
-          style={{
-            backgroundColor: '#fbf8f3',
-            border: '1px solid rgba(92, 29, 51, 0.2)',
-            borderRadius: '8px',
-            padding: '8px 10px',
-            fontSize: '13px',
-          }}
-        />
-        <select
-          value={unit}
-          onChange={(e) => setUnit(e.target.value as 'lb' | 'kg')}
-          aria-label="Weight unit"
-          style={{
-            backgroundColor: '#fbf8f3',
-            border: '1px solid rgba(92, 29, 51, 0.2)',
-            borderRadius: '8px',
-            padding: '8px 10px',
-            fontSize: '13px',
-          }}
-        >
-          <option value="lb">lb</option>
-          <option value="kg">kg</option>
-        </select>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+          Date
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            style={{
+              backgroundColor: '#fbf8f3',
+              border: '1px solid rgba(92, 29, 51, 0.2)',
+              borderRadius: '8px',
+              padding: '8px 10px',
+              fontSize: '13px',
+              color: '#1c1917',
+            }}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+          Exercise
+          <input
+            type="text"
+            placeholder="e.g. Squat"
+            value={exercise}
+            onChange={(e) => setExercise(e.target.value)}
+            required
+            style={{
+              backgroundColor: '#fbf8f3',
+              border: '1px solid rgba(92, 29, 51, 0.2)',
+              borderRadius: '8px',
+              padding: '8px 10px',
+              fontSize: '13px',
+              color: '#1c1917',
+            }}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+          Sets
+          <input
+            type="number"
+            min={1}
+            value={sets}
+            onChange={(e) => setSets(e.target.value)}
+            style={{
+              backgroundColor: '#fbf8f3',
+              border: '1px solid rgba(92, 29, 51, 0.2)',
+              borderRadius: '8px',
+              padding: '8px 10px',
+              fontSize: '13px',
+              color: '#1c1917',
+            }}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+          Reps
+          <input
+            type="number"
+            min={1}
+            value={reps}
+            onChange={(e) => setReps(e.target.value)}
+            style={{
+              backgroundColor: '#fbf8f3',
+              border: '1px solid rgba(92, 29, 51, 0.2)',
+              borderRadius: '8px',
+              padding: '8px 10px',
+              fontSize: '13px',
+              color: '#1c1917',
+            }}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+          Weight ({unit})
+          <input
+            type="number"
+            step="any"
+            placeholder="0"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+            required
+            style={{
+              backgroundColor: '#fbf8f3',
+              border: '1px solid rgba(92, 29, 51, 0.2)',
+              borderRadius: '8px',
+              padding: '8px 10px',
+              fontSize: '13px',
+              color: '#1c1917',
+            }}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+          Unit
+          <select
+            value={unit}
+            onChange={(e) => setUnit(e.target.value as 'lb' | 'kg')}
+            style={{
+              backgroundColor: '#fbf8f3',
+              border: '1px solid rgba(92, 29, 51, 0.2)',
+              borderRadius: '8px',
+              padding: '8px 10px',
+              fontSize: '13px',
+              color: '#1c1917',
+            }}
+          >
+            <option value="lb">lb</option>
+            <option value="kg">kg</option>
+          </select>
+        </label>
         <button
           type="submit"
           style={{
@@ -300,7 +317,7 @@ export function WorkoutTracker() {
             color: '#fbf8f3',
             border: 'none',
             borderRadius: '8px',
-            padding: '8px 14px',
+            padding: '9px 14px',
             fontSize: '13px',
             fontWeight: 600,
             cursor: 'pointer',
