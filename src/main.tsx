@@ -327,7 +327,7 @@ function App() {
   const [editTime, setEditTime] = useState('');
   const [editPriority, setEditPriority] = useState(false);
 
-  // Read/write Notion sync state
+  // Read/write Notion sync state + client-side filters
   const [notionSource, setNotionSource] = useState<'master-tasks' | 'uni-tasks' | 'exams'>('master-tasks');
   const [notionItems, setNotionItems] = useState<NotionItem[]>([]);
   const [notionLoading, setNotionLoading] = useState(false);
@@ -335,6 +335,9 @@ function App() {
   const [notionText, setNotionText] = useState('');
   const [notionDate, setNotionDate] = useState('');
   const [notionSaving, setNotionSaving] = useState(false);
+  const [notionYearFilter, setNotionYearFilter] = useState<'2027+' | '2027' | 'nodate' | 'all'>('2027+');
+  const [notionPriorityFilter, setNotionPriorityFilter] = useState<'all' | 'high' | 'medium' | 'low'>('all');
+  const [notionQuery, setNotionQuery] = useState('');
 
   // Supabase Auth & Cloud Sync state
   const [session, setSession] = useState<Session | null>(null);
@@ -613,10 +616,36 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Client-side filtering for Notion items (hides 2025 & 2026 by default via '2027+')
+  const filteredNotionItems = notionItems.filter((item) => {
+    const rawDate = item.date ? item.date.slice(0, 10) : '';
+    const year = rawDate ? Number(rawDate.slice(0, 4)) : NaN;
+
+    if (notionYearFilter === '2027+') {
+      if (rawDate && year < 2027) return false;
+    } else if (notionYearFilter === '2027') {
+      if (year !== 2027) return false;
+    } else if (notionYearFilter === 'nodate') {
+      if (rawDate) return false;
+    }
+
+    if (notionPriorityFilter !== 'all') {
+      const p = (item.priority || '').toLowerCase();
+      if (!p.includes(notionPriorityFilter)) return false;
+    }
+
+    if (notionQuery.trim()) {
+      const hay = `${item.text} ${item.priority} ${item.status} ${rawDate}`.toLowerCase();
+      if (!hay.includes(notionQuery.trim().toLowerCase())) return false;
+    }
+
+    return true;
+  });
+
   const dayTasks = data.tasks
     .filter((t) => t.date === date)
     .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
-  const dayNotion = notionItems.filter((item) => item.date && item.date.slice(0, 10) === date);
+  const dayNotion = filteredNotionItems.filter((item) => item.date && item.date.slice(0, 10) === date);
   const taskDone = dayTasks.filter((t) => t.done).length;
   const habitDone = data.habits.filter((h) => h.days.includes(date)).length;
   const journal = data.journal[date] || emptyJournal;
@@ -886,7 +915,7 @@ function App() {
           <span>{fmt(dt, { weekday: 'short' })}</span>
           <strong>{fromKey(dt).getDate()}</strong>
           {(data.tasks.some((t) => t.date === dt) ||
-            notionItems.some((item) => item.date && item.date.slice(0, 10) === dt)) && <i />}
+            filteredNotionItems.some((item) => item.date && item.date.slice(0, 10) === dt)) && <i />}
         </button>
       ))}
     </div>
@@ -1082,7 +1111,9 @@ function App() {
               <section className="panel" style={{ marginTop: 20, borderTopColor: 'var(--wine)' }}>
                 <div className="section-head">
                   <div>
-                    <div className="eyebrow">READ / WRITE SYNC · OPEN ONLY</div>
+                    <div className="eyebrow">
+                      READ / WRITE SYNC · {filteredNotionItems.length} SHOWN
+                    </div>
                     <h2>Synced from Notion</h2>
                   </div>
                   <div className="filters" style={{ alignItems: 'center', gap: 6 }}>
@@ -1105,6 +1136,61 @@ function App() {
                     </button>
                   </div>
                 </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                    alignItems: 'center',
+                    marginBottom: 12,
+                  }}
+                >
+                  <div className="filters">
+                    {(
+                      [
+                        ['2027+', '2027+'],
+                        ['2027', '2027 Only'],
+                        ['nodate', 'No Date'],
+                        ['all', 'All Years'],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        className={notionYearFilter === id ? 'active' : ''}
+                        onClick={() => setNotionYearFilter(id)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="filters">
+                    {(
+                      [
+                        ['all', 'Any Priority'],
+                        ['high', 'High'],
+                        ['medium', 'Medium'],
+                        ['low', 'Low'],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        className={notionPriorityFilter === id ? 'active' : ''}
+                        onClick={() => setNotionPriorityFilter(id)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="search-field" style={{ flex: 1, minWidth: 180, margin: 0 }}>
+                    <Search size={15} />
+                    <input
+                      aria-label="Filter Notion tasks"
+                      placeholder="Filter Notion items…"
+                      value={notionQuery}
+                      onChange={(e) => setNotionQuery(e.target.value)}
+                    />
+                  </div>
+                </div>
                 {notionError && (
                   <p className="empty" role="alert" style={{ color: '#b24747' }}>
                     {notionError}
@@ -1112,10 +1198,12 @@ function App() {
                 )}
                 {notionLoading ? (
                   <p className="empty">Syncing from Notion…</p>
-                ) : notionItems.length ? (
-                  <div className="items">{notionItems.slice(0, 12).map(notionRow)}</div>
+                ) : filteredNotionItems.length ? (
+                  <div className="items">{filteredNotionItems.slice(0, 12).map(notionRow)}</div>
                 ) : (
-                  <p className="empty">All caught up—no open items in this Notion database.</p>
+                  <p className="empty">
+                    No open items match your current filter ({notionYearFilter === '2027+' ? 'hiding 2025 & 2026' : notionYearFilter}).
+                  </p>
                 )}
                 <form className="entry-form" onSubmit={addNotionItem} style={{ marginTop: 14 }}>
                   <input
@@ -1665,7 +1753,7 @@ function App() {
                   ))}
                   {Array.from({ length: 42 }, (_, i) => shift(weekStart(date.slice(0, 7) + '-01'), i)).map((dt) => {
                     const localCount = data.tasks.filter((t) => t.date === dt).length;
-                    const notionCount = notionItems.filter(
+                    const notionCount = filteredNotionItems.filter(
                       (item) => item.date && item.date.slice(0, 10) === dt
                     ).length;
                     return (
