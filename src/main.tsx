@@ -388,11 +388,12 @@ function App() {
     }
   };
 
-  const addNotionItem = async (e: React.FormEvent) => {
+  const addNotionItem = async (e: React.FormEvent, defaultDate?: string) => {
     e.preventDefault();
     if (!notionText.trim() || notionSaving) return;
     setNotionSaving(true);
     setNotionError('');
+    const targetDate = notionDate || defaultDate || undefined;
     try {
       const res = await fetch('/api/notion', {
         method: 'POST',
@@ -400,7 +401,7 @@ function App() {
         body: JSON.stringify({
           source: notionSource,
           text: notionText.trim(),
-          date: notionDate || undefined,
+          date: targetDate,
         }),
       });
       const json = await res.json();
@@ -421,6 +422,20 @@ function App() {
 
   useEffect(() => {
     fetchNotion(notionSource);
+  }, [notionSource]);
+
+  // Auto-refresh Notion when switching to Calendar or Command Center
+  useEffect(() => {
+    if (page === 'calendar' || page === 'today') {
+      fetchNotion(notionSource);
+    }
+  }, [page]);
+
+  // Auto-refresh Notion when returning to this browser tab
+  useEffect(() => {
+    const onFocus = () => fetchNotion(notionSource);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
   }, [notionSource]);
 
   useEffect(() => {
@@ -1202,10 +1217,11 @@ function App() {
                   <div className="items">{filteredNotionItems.slice(0, 12).map(notionRow)}</div>
                 ) : (
                   <p className="empty">
-                    No open items match your current filter ({notionYearFilter === '2027+' ? 'hiding 2025 & 2026' : notionYearFilter}).
+                    No open items match your current filter (
+                    {notionYearFilter === '2027+' ? 'hiding 2025 & 2026' : notionYearFilter}).
                   </p>
                 )}
-                <form className="entry-form" onSubmit={addNotionItem} style={{ marginTop: 14 }}>
+                <form className="entry-form" onSubmit={(e) => addNotionItem(e)} style={{ marginTop: 14 }}>
                   <input
                     placeholder={`Add to ${notionSources.find((s) => s.id === notionSource)?.label || 'Notion'}…`}
                     aria-label="New Notion task"
@@ -1718,7 +1734,24 @@ function App() {
               <section className="panel">
                 <div className="section-head">
                   <h2>{fmt(date, { month: 'long', year: 'numeric' })}</h2>
-                  <div className="date-control">
+                  <div className="filters" style={{ alignItems: 'center', gap: 6 }}>
+                    {notionSources.map((s) => (
+                      <button
+                        key={s.id}
+                        className={notionSource === s.id ? 'active' : ''}
+                        onClick={() => setNotionSource(s.id)}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                    <button
+                      className="icon-btn small"
+                      aria-label="Refresh Notion sync"
+                      onClick={() => fetchNotion(notionSource)}
+                      disabled={notionLoading}
+                    >
+                      <RefreshCw size={15} />
+                    </button>
                     <button
                       className="icon-btn"
                       aria-label="Previous month"
@@ -1774,15 +1807,34 @@ function App() {
               </section>
               <section className="panel">
                 <h2>{fmt(date, { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
-                {dayTasks.length ? dayTasks.map(taskRow) : <p className="empty">No tasks for this day.</p>}
-                {dayNotion.length > 0 && (
-                  <>
-                    <div className="section-divider" />
-                    <div className="eyebrow">NOTION · {notionSources.find((s) => s.id === notionSource)?.label}</div>
-                    <div className="items">{dayNotion.map(notionRow)}</div>
-                  </>
-                )}
+                {dayTasks.length ? dayTasks.map(taskRow) : <p className="empty">No local tasks for this day.</p>}
                 {taskForm}
+                <div className="section-divider" />
+                <div className="eyebrow">
+                  NOTION · {notionSources.find((s) => s.id === notionSource)?.label}
+                </div>
+                {notionError && (
+                  <p className="empty" role="alert" style={{ color: '#b24747' }}>
+                    {notionError}
+                  </p>
+                )}
+                {dayNotion.length > 0 ? (
+                  <div className="items">{dayNotion.map(notionRow)}</div>
+                ) : (
+                  <p className="empty">No Notion items scheduled for {date}.</p>
+                )}
+                <form className="entry-form" onSubmit={(e) => addNotionItem(e, date)} style={{ marginTop: 12 }}>
+                  <input
+                    placeholder={`Add to ${notionSources.find((s) => s.id === notionSource)?.label || 'Notion'} on ${date}…`}
+                    aria-label="New Notion task for selected day"
+                    value={notionText}
+                    onChange={(e) => setNotionText(e.target.value)}
+                    required
+                  />
+                  <button className="primary-btn" type="submit" disabled={notionSaving}>
+                    <Plus size={15} /> {notionSaving ? 'Adding…' : 'Add to Notion'}
+                  </button>
+                </form>
               </section>
             </>
           )}
