@@ -80,26 +80,26 @@ function shortPriority(priority?: string): string {
   return '';
 }
 
-function pillColors(priority: string | undefined, isDark: boolean): { bg: string; fg: string } {
+function pillColors(priority: string | undefined, isDark: boolean): { bg: string; fg: string; border: string } {
   const p = (priority || '').toLowerCase();
   if (p.includes('high')) {
     return isDark
-      ? { bg: 'rgba(186, 62, 92, 0.35)', fg: '#ffd6df' }
-      : { bg: '#f8d7e0', fg: '#7c1d37' };
+      ? { bg: 'rgba(186, 62, 92, 0.35)', fg: '#ffd6df', border: 'rgba(255, 160, 184, 0.25)' }
+      : { bg: '#f8d7e0', fg: '#7c1d37', border: '#ecc0cc' };
   }
   if (p.includes('medium') || p.includes('med')) {
     return isDark
-      ? { bg: 'rgba(142, 98, 178, 0.35)', fg: '#ebd9ff' }
-      : { bg: '#ece2f8', fg: '#4f2d7f' };
+      ? { bg: 'rgba(142, 98, 178, 0.35)', fg: '#ebd9ff', border: 'rgba(210, 175, 255, 0.25)' }
+      : { bg: '#ece2f8', fg: '#4f2d7f', border: '#d9c8ee' };
   }
   if (p.includes('low')) {
     return isDark
-      ? { bg: 'rgba(92, 130, 168, 0.32)', fg: '#d6e9ff' }
-      : { bg: '#e3eef8', fg: '#234a6e' };
+      ? { bg: 'rgba(92, 130, 168, 0.32)', fg: '#d6e9ff', border: 'rgba(160, 200, 240, 0.25)' }
+      : { bg: '#e3eef8', fg: '#234a6e', border: '#c7dbee' };
   }
   return isDark
-    ? { bg: 'rgba(255, 255, 255, 0.12)', fg: '#f4eef0' }
-    : { bg: '#efe8ea', fg: '#4a3037' };
+    ? { bg: 'rgba(255, 255, 255, 0.14)', fg: '#f4eef0', border: 'rgba(255, 255, 255, 0.16)' }
+    : { bg: '#efe8ea', fg: '#4a3037', border: '#dfd4d7' };
 }
 
 const areas = [
@@ -1862,32 +1862,63 @@ function App() {
                               key={pill.id}
                               title={pill.priority ? `${pill.priority} · ${pill.label}` : pill.label}
                               style={{
-                                display: 'block',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 4,
                                 width: '100%',
+                                minWidth: 0,
+                                fontFamily: 'system-ui, -apple-system, sans-serif',
                                 fontSize: 10,
-                                lineHeight: 1.3,
+                                fontWeight: 500,
+                                lineHeight: 1.35,
                                 padding: '2px 5px',
                                 borderRadius: 4,
                                 background: colors.bg,
                                 color: colors.fg,
-                                whiteSpace: 'nowrap',
+                                border: `1px solid ${colors.border}`,
+                                boxSizing: 'border-box',
                                 overflow: 'hidden',
-                                textOverflow: 'ellipsis',
                               }}
                             >
-                              {pill.priority ? (
-                                <>
-                                  <strong style={{ fontWeight: 700, marginRight: 4 }}>{pill.priority}</strong>
-                                  {pill.label}
-                                </>
-                              ) : (
-                                pill.label
+                              {pill.priority && (
+                                <span
+                                  style={{
+                                    flexShrink: 0,
+                                    fontFamily: 'system-ui, -apple-system, sans-serif',
+                                    fontSize: 9,
+                                    fontWeight: 700,
+                                    letterSpacing: '0.03em',
+                                    opacity: 0.9,
+                                  }}
+                                >
+                                  {pill.priority}
+                                </span>
                               )}
+                              <span
+                                style={{
+                                  flex: 1,
+                                  minWidth: 0,
+                                  whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                }}
+                              >
+                                {pill.label}
+                              </span>
                             </span>
                           );
                         })}
                         {extra > 0 && (
-                          <small style={{ fontSize: 10, opacity: 0.75, paddingLeft: 2 }}>+{extra} more</small>
+                          <span
+                            style={{
+                              fontFamily: 'system-ui, -apple-system, sans-serif',
+                              fontSize: 10,
+                              opacity: 0.75,
+                              paddingLeft: 2,
+                            }}
+                          >
+                            +{extra} more
+                          </span>
                         )}
                       </button>
                     );
