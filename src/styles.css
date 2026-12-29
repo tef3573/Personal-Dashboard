@@ -42,8 +42,8 @@
   --btn-ink: #fff4e6;
   --check-bg: var(--juniper);
   --progress-fill: var(--juniper);
-  --hero-bg: linear-gradient(118deg, #44061e 0%, #5c1b3b 48%, #4d4f1a 100%);
-  --quest-bg: linear-gradient(118deg, #5d4e17 0%, #626420 65%, #44061e 100%);
+  --hero-bg: linear-gradient(118deg, #44061e 0%, #5c1b3b 55%, #701939 100%);
+  --quest-bg: linear-gradient(118deg, #5d4e17 0%, #626420 65%, #77743f 100%);
 }
 
 * { box-sizing: border-box; }
@@ -96,7 +96,7 @@ p { line-height: 1.6; }
 }
 .brand-title { font-family: Georgia, serif; font-size: 23px; letter-spacing: -.7px; }
 .brand-sub { font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dusty-rose); margin-top: 5px; }
-.sidebar-rule { height: 1px; background: linear-gradient(90deg, var(--wine), var(--juniper), transparent); margin: 28px 2px 20px; }
+.sidebar-rule { height: 1px; background: linear-gradient(90deg, var(--wine), transparent); margin: 28px 2px 20px; }
 .sidebar nav { display: grid; gap: 5px; }
 .nav-item {
   display: flex;
@@ -345,8 +345,8 @@ footer span { margin: 0 5px; color: var(--olive); }
   --btn-ink: #f8f9e4;
   --check-bg: var(--citron);     /* Citron checkmarks */
   --progress-fill: var(--citron);
-  --hero-bg: linear-gradient(118deg, #3a071a 0%, #5c1b3b 48%, #3f4215 100%);
-  --quest-bg: linear-gradient(118deg, #3f3812 0%, #626420 58%, #44061e 100%);
+  --hero-bg: linear-gradient(118deg, #2d0615 0%, #44061e 55%, #5c1b3b 100%);
+  --quest-bg: linear-gradient(118deg, #3a3412 0%, #4f521a 60%, #626420 100%);
   color: var(--ink);
   background: var(--bg);
 }
