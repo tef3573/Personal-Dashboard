@@ -1,0 +1,47 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+(async()=>{
+  const portable=require('@sparticuz/chromium').default;
+  const browser=await chromium.launch({executablePath:await portable.executablePath(),headless:true,args:portable.args});
+  try {
+    const context=await browser.newContext({viewport:{width:1440,height:1000}});
+    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto('http://127.0.0.1:4173/');
+    await page.getByRole('heading',{name:/Good (morning|afternoon|evening), Tanesha/}).waitFor();
+    await page.screenshot({path:'../master-vision-desktop.png',fullPage:true});
+    await page.getByRole('textbox',{name:'New task'}).fill('Test task');
+    await page.getByRole('button',{name:'Add',exact:true}).click();
+    await page.getByRole('button',{name:'Complete Test task'}).click();
+    await page.reload();
+    assert.equal(await page.getByRole('button',{name:'Uncheck Test task'}).count(),1);
+    await page.getByRole('button',{name:'Calendar',exact:true}).click();
+    assert.equal(await page.getByText('Test task',{exact:true}).count(),1);
+    await page.getByRole('button',{name:'12 Week Year',exact:true}).click();
+    await page.getByRole('button',{name:'Increase Complete full-body workouts'}).click();
+    assert.equal(await page.getByText('1/3',{exact:true}).count(),1);
+    await page.getByRole('textbox',{name:'Weekly review'}).fill('A test review');
+    await page.getByRole('button',{name:'Inner World',exact:true}).click();
+    await page.getByRole('textbox',{name:'Journal entry'}).fill('A private test reflection');
+    await page.reload();await page.getByRole('button',{name:'Inner World',exact:true}).click();
+    assert.equal(await page.getByRole('textbox',{name:'Journal entry'}).inputValue(),'A private test reflection');
+    await page.getByRole('button',{name:'Side Quest Club',exact:true}).click();
+    await page.getByRole('button',{name:'Complete Create a silent short film on iPhone'}).click();
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    assert.equal(await page.getByText('Create a silent short film on iPhone',{exact:true}).count(),1);
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export backup'}).click();assert.match((await downloadPromise).suggestedFilename(),/master-vision-backup/);
+    await page.getByRole('button',{name:'Habits & Wellness',exact:true}).click();
+    await page.getByRole('button',{name:/Hydration \d{4}-\d{2}-\d{2}/}).first().click();
+    assert.equal(await page.getByRole('button',{name:/Hydration \d{4}-\d{2}-\d{2}/}).first().getAttribute('class'),'check checked');
+    await page.getByRole('button',{name:'Command Center',exact:true}).click();
+    await page.setViewportSize({width:390,height:844});await page.screenshot({path:'../master-vision-mobile.png',fullPage:true});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+    await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('button',{name:'Inner World',exact:true}).click();
+    await page.getByRole('textbox',{name:'Journal entry'}).waitFor();
+    assert.deepEqual(errors,[]);
+    await context.close();
+    const stand=await browser.newPage();await stand.goto('file://'+path.resolve('../Master_Vision_OS.html'));await stand.getByRole('heading',{name:/Good (morning|afternoon|evening), Tanesha/}).waitFor();await stand.close();
+    console.log('PASS: tasks, persistence, calendar, goal logging, review, journal, quests, backup, habit tracking, mobile navigation and standalone HTML');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

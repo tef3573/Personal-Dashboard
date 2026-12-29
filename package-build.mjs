@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+const dir='dist';
+const files=readdirSync(join(dir,'assets')).map(x=>'./assets/'+x);
+const hash=createHash('sha256').update(files.join('|')).digest('hex').slice(0,12);
+const cache='master-vision-'+hash;
+const precache=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',...files];
+writeFileSync(join(dir,'sw.js'),`const CACHE=${JSON.stringify(cache)};const FILES=${JSON.stringify(precache)};self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('master-vision-')&&k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>e.request.mode==='navigate'?caches.match('./index.html'):Response.error())));});`);
+let html=readFileSync(join(dir,'index.html'),'utf8');
+html=html.replace(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/g,(_,src)=>`<script type="module">${readFileSync(join(dir,src),'utf8').replace(/<\/script/gi,'<\\/script')}</script>`);
+html=html.replace(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g,(_,src)=>`<style>${readFileSync(join(dir,src),'utf8')}</style>`);
+html=html.replace(/<link\b[^>]*rel="manifest"[^>]*>/g,'').replace(/<link\b[^>]*rel="icon"[^>]*>/g,'');
+writeFileSync('../Master_Vision_OS.html',html);
