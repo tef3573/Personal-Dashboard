@@ -33,12 +33,14 @@ type Habit = { id: string; text: string; area: string; days: string[] };
 type Tactic = { id: string; text: string; target: number; logs: Record<string, number> };
 type Goal = { id: string; area: string; title: string; cycle: number; tactics: Tactic[] };
 type Quest = { id: string; text: string; category: string; done: boolean };
+type SoloDate = { id: string; month: string; title: string; energy: 'Low' | 'Medium' | 'High'; done: boolean };
 type Journal = { mood: string; capacity: string; note: string };
 type Data = {
   tasks: Task[];
   habits: Habit[];
   goals: Goal[];
   quests: Quest[];
+  soloDates: SoloDate[];
   journal: Record<string, Journal>;
   reviews: Record<string, string>;
   name: string;
@@ -86,6 +88,30 @@ const seedQuests = [
   ['Buy a Switch and games', 'Play'],
   ['Take a burlesque class', 'Adventure'],
 ];
+
+const seedSoloDates: [string, string, 'Low' | 'Medium' | 'High'][] = [
+  ['2027-01', 'Solo at-home movie day', 'Low'],
+  ['2027-02', 'Self-love photo diary session', 'Low'],
+  ['2027-03', 'Brunch at a spot I want to try', 'Medium'],
+  ['2027-04', 'Wine + paint night', 'Medium'],
+  ['2027-05', 'Visit the zoo or botanical garden', 'Medium'],
+  ['2027-06', 'Comedy show', 'Medium'],
+  ['2027-07', 'Concert or summer festival', 'High'],
+  ['2027-08', 'Dance class', 'High'],
+  ['2027-09', 'Private spa day', 'High'],
+  ['2027-10', 'Arcade afternoon', 'Medium'],
+  ['2027-11', 'Solo at-home cozy night', 'Low'],
+  ['2027-12', 'Day trip to a new city', 'High'],
+];
+
+const defaultSoloDates = (): SoloDate[] =>
+  seedSoloDates.map(([month, title, energy]) => ({
+    id: uid(),
+    month,
+    title,
+    energy,
+    done: false,
+  }));
 
 const seed = (): Data => ({
   name: 'Tanesha',
@@ -142,6 +168,7 @@ const seed = (): Data => ({
     },
   ],
   quests: seedQuests.map(([text, category]) => ({ id: uid(), text, category, done: false })),
+  soloDates: defaultSoloDates(),
   journal: {},
   reviews: {},
 });
@@ -219,12 +246,19 @@ function validData(value: unknown): value is Data {
   );
 }
 
+function normalizeData(d: Data): Data {
+  return {
+    ...d,
+    soloDates: Array.isArray(d.soloDates) ? d.soloDates : defaultSoloDates(),
+  };
+}
+
 function load(): Data {
   try {
     const s = localStorage.getItem(KEY);
     if (s) {
       const v = JSON.parse(s);
-      if (validData(v)) return v;
+      if (validData(v)) return normalizeData(v);
     }
   } catch {}
   return seed();
@@ -247,7 +281,7 @@ const themes = [
   'Consolidation & Embodiment',
 ];
 
-const emptyJournal = { mood: '', capacity: '', note: '' };
+const emptyJournal: Journal = { mood: '', capacity: '', note: '' };
 
 function App() {
   const [data, setData] = useState<Data>(load);
@@ -301,6 +335,16 @@ function App() {
     document.documentElement.dataset.theme = data.theme;
   }, [data.theme]);
 
+  // Close mobile drawer on Escape
+  useEffect(() => {
+    if (!mobile) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobile(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobile]);
+
   // Listen for Supabase Auth session
   useEffect(() => {
     if (!supabase) return;
@@ -339,7 +383,7 @@ function App() {
 
       if (row?.data && validData(row.data)) {
         skipNextSync.current = true;
-        setData(row.data);
+        setData(normalizeData(row.data));
         setSyncStatus('saved');
       } else {
         const localData = load();
@@ -475,15 +519,6 @@ function App() {
     setQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  useEffect(() => {
-    if (!mobile) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobile(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [mobile]);
 
   const dayTasks = data.tasks
     .filter((t) => t.date === date)
@@ -1267,6 +1302,46 @@ function App() {
                   <small> / {data.quests.length}</small>
                 </strong>
               </div>
+              <section className="panel" style={{ borderTopColor: 'var(--wine)' }}>
+                <div className="section-head">
+                  <div>
+                    <div className="eyebrow">TIER 2 · REQUIRED SELF-DEVELOPMENT</div>
+                    <h2>Monthly Solo Dates (1 / month)</h2>
+                  </div>
+                  <span className="count">
+                    {(data.soloDates || []).filter((s) => s.done).length} / {(data.soloDates || []).length}
+                  </span>
+                </div>
+                <p className="muted" style={{ marginBottom: 12 }}>
+                  Treat one solo date a month like a class or meeting—for confidence, self-esteem, and self-worth.
+                </p>
+                <div className="quest-grid">
+                  {(data.soloDates || []).map((s) => (
+                    <div className="quest-item" key={s.id}>
+                      <button
+                        className={`check ${s.done ? 'checked' : ''}`}
+                        aria-label={`${s.done ? 'Uncheck' : 'Complete'} ${s.title}`}
+                        onClick={() =>
+                          setData((d) => ({
+                            ...d,
+                            soloDates: (d.soloDates || []).map((x) =>
+                              x.id === s.id ? { ...x, done: !x.done } : x
+                            ),
+                          }))
+                        }
+                      >
+                        {s.done && <Check size={14} />}
+                      </button>
+                      <div>
+                        <span className={s.done ? 'strike' : ''}>{s.title}</span>
+                        <small>
+                          {s.month} · {s.energy} energy
+                        </small>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
               <section className="panel">
                 <div className="section-head">
                   <h2>Your experiences</h2>
@@ -1497,7 +1572,7 @@ function App() {
                             const v = JSON.parse(await f.text());
                             if (!validData(v)) throw Error('Invalid backup');
                             if (window.confirm('Replace current data with this backup?')) {
-                              setData(v);
+                              setData(normalizeData(v));
                               setNotice('Backup restored.');
                             }
                           } catch {
