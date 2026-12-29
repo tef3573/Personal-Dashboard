@@ -85,9 +85,9 @@ export function MedicalAppointmentTracker() {
     <section
       aria-label="Medical Appointment Tracker"
       style={{
-        backgroundColor: '#f6f1e7',
+        backgroundColor: '#FDDCBF',
         border: '1px solid rgba(92, 29, 51, 0.22)',
-        borderLeft: '4px solid #5c1d33',
+        borderLeft: '4px solid #701939',
         borderRadius: '14px',
         padding: '22px',
         marginTop: '20px',
@@ -111,7 +111,7 @@ export function MedicalAppointmentTracker() {
               fontWeight: 600,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: '#5c1d33',
+              color: '#701939',
             }}
           >
             Care &amp; Labs · #71
@@ -147,25 +147,25 @@ export function MedicalAppointmentTracker() {
           marginBottom: '16px',
         }}
       >
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Date
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Time
           <input
             type="time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Provider
           <input
             type="text"
@@ -173,25 +173,25 @@ export function MedicalAppointmentTracker() {
             value={provider}
             onChange={(e) => setProvider(e.target.value)}
             required
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Specialty
           <input
             type="text"
             placeholder="Endocrinology, Lab..."
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Type
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value as MedicalAppointment['kind'])}
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           >
             <option value="Visit">Visit</option>
             <option value="Labs">Labs</option>
@@ -199,21 +199,21 @@ export function MedicalAppointmentTracker() {
             <option value="Imaging">Imaging</option>
           </select>
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Prep / Notes
           <input
             type="text"
             placeholder="Fasting labs, questions..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
         <button
           type="submit"
           style={{
-            backgroundColor: '#5c1d33',
-            color: '#fbf8f3',
+            backgroundColor: '#701939',
+            color: '#FFF3E6',
             border: 'none',
             borderRadius: '8px',
             padding: '9px 14px',
@@ -227,7 +227,7 @@ export function MedicalAppointmentTracker() {
       </form>
 
       {visible.length === 0 ? (
-        <p style={{ margin: 0, fontSize: '13px', color: '#78716c' }}>
+        <p style={{ margin: 0, fontSize: '13px', color: '#847530' }}>
           No upcoming visits or labs logged yet.
         </p>
       ) : (
@@ -241,7 +241,7 @@ export function MedicalAppointmentTracker() {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 gap: '10px',
-                backgroundColor: '#fbf8f3',
+                backgroundColor: '#FFF3E6',
                 border: '1px solid rgba(92, 29, 51, 0.14)',
                 borderRadius: '10px',
                 padding: '10px 14px',
@@ -256,11 +256,11 @@ export function MedicalAppointmentTracker() {
                 <strong style={{ textDecoration: appt.completed ? 'line-through' : 'none' }}>
                   {appt.provider}
                 </strong>
-                <span style={{ color: '#5c1d33', marginLeft: '8px', fontSize: '12px' }}>
+                <span style={{ color: '#701939', marginLeft: '8px', fontSize: '12px' }}>
                   {appt.kind} · {appt.specialty}
                 </span>
                 {appt.notes && (
-                  <div style={{ color: '#78716c', fontSize: '12px', marginTop: '2px' }}>
+                  <div style={{ color: '#847530', fontSize: '12px', marginTop: '2px' }}>
                     {appt.notes}
                   </div>
                 )}
@@ -276,7 +276,7 @@ export function MedicalAppointmentTracker() {
                 <button
                   type="button"
                   onClick={() => removeItem(appt.id)}
-                  style={{ background: 'none', border: 'none', color: '#78716c', cursor: 'pointer', fontSize: '12px' }}
+                  style={{ background: 'none', border: 'none', color: '#847530', cursor: 'pointer', fontSize: '12px' }}
                 >
                   Remove
                 </button>

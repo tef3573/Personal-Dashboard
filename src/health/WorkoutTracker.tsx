@@ -13,36 +13,14 @@ export interface WorkoutSession {
 
 const STORAGE_KEY = 'mv_health_workouts_v1';
 
-const DEFAULT_SESSIONS: WorkoutSession[] = [
-  {
-    id: 'seed-1',
-    date: '2026-12-27',
-    exercise: 'Goblet Squat',
-    sets: 3,
-    reps: 10,
-    weight: 45,
-    unit: 'lb',
-    notes: 'Controlled tempo',
-  },
-  {
-    id: 'seed-2',
-    date: '2026-12-28',
-    exercise: 'Romanian Deadlift',
-    sets: 3,
-    reps: 8,
-    weight: 95,
-    unit: 'lb',
-  },
-];
-
 function loadSessions(): WorkoutSession[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_SESSIONS;
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : DEFAULT_SESSIONS;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return DEFAULT_SESSIONS;
+    return [];
   }
 }
 
@@ -126,9 +104,9 @@ export function WorkoutTracker() {
     <section
       aria-label="Workout and Strength Progression"
       style={{
-        backgroundColor: '#f6f1e7',
+        backgroundColor: '#FDDCBF',
         border: '1px solid rgba(92, 29, 51, 0.22)',
-        borderLeft: '4px solid #5c1d33',
+        borderLeft: '4px solid #701939',
         borderRadius: '14px',
         padding: '22px',
         marginTop: '20px',
@@ -152,7 +130,7 @@ export function WorkoutTracker() {
               fontWeight: 600,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: '#5c1d33',
+              color: '#701939',
             }}
           >
             Strength Log · #67
@@ -170,15 +148,15 @@ export function WorkoutTracker() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px' }}>
-          <span style={{ color: '#57534e' }}>
-            Volume: <strong style={{ color: '#5c1d33' }}>{totalVolume.toLocaleString()}</strong>
+          <span style={{ color: '#5D4E17' }}>
+            Volume: <strong style={{ color: '#701939' }}>{totalVolume.toLocaleString()}</strong>
           </span>
           <select
             aria-label="Filter exercise"
             value={filterExercise}
             onChange={(e) => setFilterExercise(e.target.value)}
             style={{
-              backgroundColor: '#fbf8f3',
+              backgroundColor: '#FFF3E6',
               border: '1px solid rgba(92, 29, 51, 0.25)',
               borderRadius: '8px',
               padding: '6px 10px',
@@ -205,14 +183,14 @@ export function WorkoutTracker() {
           marginBottom: '16px',
         }}
       >
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#5D4E17' }}>
           Date
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
             style={{
-              backgroundColor: '#fbf8f3',
+              backgroundColor: '#FFF3E6',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -221,7 +199,7 @@ export function WorkoutTracker() {
             }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#5D4E17' }}>
           Exercise
           <input
             type="text"
@@ -230,7 +208,7 @@ export function WorkoutTracker() {
             onChange={(e) => setExercise(e.target.value)}
             required
             style={{
-              backgroundColor: '#fbf8f3',
+              backgroundColor: '#FFF3E6',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -239,7 +217,7 @@ export function WorkoutTracker() {
             }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#5D4E17' }}>
           Sets
           <input
             type="number"
@@ -247,7 +225,7 @@ export function WorkoutTracker() {
             value={sets}
             onChange={(e) => setSets(e.target.value)}
             style={{
-              backgroundColor: '#fbf8f3',
+              backgroundColor: '#FFF3E6',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -256,7 +234,7 @@ export function WorkoutTracker() {
             }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#5D4E17' }}>
           Reps
           <input
             type="number"
@@ -264,7 +242,7 @@ export function WorkoutTracker() {
             value={reps}
             onChange={(e) => setReps(e.target.value)}
             style={{
-              backgroundColor: '#fbf8f3',
+              backgroundColor: '#FFF3E6',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -273,7 +251,7 @@ export function WorkoutTracker() {
             }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#5D4E17' }}>
           Weight ({unit})
           <input
             type="number"
@@ -283,7 +261,7 @@ export function WorkoutTracker() {
             onChange={(e) => setWeight(e.target.value)}
             required
             style={{
-              backgroundColor: '#fbf8f3',
+              backgroundColor: '#FFF3E6',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -292,13 +270,13 @@ export function WorkoutTracker() {
             }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#5D4E17' }}>
           Unit
           <select
             value={unit}
             onChange={(e) => setUnit(e.target.value as 'lb' | 'kg')}
             style={{
-              backgroundColor: '#fbf8f3',
+              backgroundColor: '#FFF3E6',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -313,8 +291,8 @@ export function WorkoutTracker() {
         <button
           type="submit"
           style={{
-            backgroundColor: '#5c1d33',
-            color: '#fbf8f3',
+            backgroundColor: '#701939',
+            color: '#FFF3E6',
             border: 'none',
             borderRadius: '8px',
             padding: '9px 14px',
@@ -348,7 +326,7 @@ export function WorkoutTracker() {
                   <td style={{ padding: '8px 6px' }}>
                     <strong>{s.exercise}</strong>
                     {s.notes && (
-                      <span style={{ color: '#78716c', marginLeft: '8px', fontSize: '12px' }}>
+                      <span style={{ color: '#847530', marginLeft: '8px', fontSize: '12px' }}>
                         {s.notes}
                       </span>
                     )}
@@ -356,7 +334,7 @@ export function WorkoutTracker() {
                   <td style={{ padding: '8px 6px' }}>
                     {s.sets}×{s.reps} @ {s.weight} {s.unit}
                   </td>
-                  <td style={{ padding: '8px 6px', color: '#5c1d33', fontWeight: isPR ? 600 : 400 }}>
+                  <td style={{ padding: '8px 6px', color: '#701939', fontWeight: isPR ? 600 : 400 }}>
                     {vol.toLocaleString()} {isPR ? '· PR' : ''}
                   </td>
                   <td style={{ padding: '8px 6px', textAlign: 'right' }}>
@@ -367,7 +345,7 @@ export function WorkoutTracker() {
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#78716c',
+                        color: '#847530',
                         cursor: 'pointer',
                         fontSize: '12px',
                       }}

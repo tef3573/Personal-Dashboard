@@ -108,8 +108,8 @@ export function PcosSymptomBook() {
             width: '100%',
             maxWidth: '420px',
             textAlign: 'left',
-            background: 'linear-gradient(135deg, #5c1d33 0%, #3d1121 100%)',
-            color: '#f6f1e7',
+            background: 'linear-gradient(135deg, #701939 0%, #3d1121 100%)',
+            color: '#FDDCBF',
             border: '1px solid rgba(246, 241, 231, 0.25)',
             borderLeft: '14px solid #290915',
             borderRadius: '6px 16px 16px 6px',
@@ -132,7 +132,7 @@ export function PcosSymptomBook() {
         <div
           className="pcos-book-spread"
           style={{
-            backgroundColor: '#f6f1e7',
+            backgroundColor: '#FDDCBF',
             border: '1px solid rgba(92, 29, 51, 0.28)',
             borderRadius: '14px',
             padding: '20px',
@@ -152,7 +152,7 @@ export function PcosSymptomBook() {
             }}
           >
             <div>
-              <div style={{ fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#5c1d33', fontWeight: 600 }}>
+              <div style={{ fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#701939', fontWeight: 600 }}>
                 Open Journal · #69
               </div>
               <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '21px', margin: '2px 0 0' }}>
@@ -161,7 +161,7 @@ export function PcosSymptomBook() {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               {savedNotice && (
-                <span style={{ fontSize: '12px', color: '#5c1d33', fontWeight: 600 }}>Saved to book</span>
+                <span style={{ fontSize: '12px', color: '#701939', fontWeight: 600 }}>Saved to book</span>
               )}
               <button
                 type="button"
@@ -184,7 +184,7 @@ export function PcosSymptomBook() {
             <form
               onSubmit={handleSave}
               style={{
-                backgroundColor: '#fbf8f3',
+                backgroundColor: '#FFF3E6',
                 border: '1px solid rgba(92, 29, 51, 0.16)',
                 borderRadius: '10px',
                 padding: '16px',
@@ -193,58 +193,58 @@ export function PcosSymptomBook() {
                 gap: '12px',
               }}
             >
-              <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#5c1d33' }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#701939' }}>
                 Left Page · Write New Entry
               </div>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
                 Date
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  style={{ backgroundColor: '#f6f1e7', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '7px 10px', fontSize: '13px' }}
+                  style={{ backgroundColor: '#FDDCBF', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '7px 10px', fontSize: '13px' }}
                 />
               </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
                 Cycle Notes
                 <textarea
                   rows={2}
                   placeholder="Cycle day, flow, ovulation signs, energy..."
                   value={cycleNotes}
                   onChange={(e) => setCycleNotes(e.target.value)}
-                  style={{ backgroundColor: '#f6f1e7', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
+                  style={{ backgroundColor: '#FDDCBF', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
                 />
               </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
                 Symptoms
                 <textarea
                   rows={2}
                   placeholder="Bloating, cramps, fatigue, acne, cravings..."
                   value={symptoms}
                   onChange={(e) => setSymptoms(e.target.value)}
-                  style={{ backgroundColor: '#f6f1e7', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
+                  style={{ backgroundColor: '#FDDCBF', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
                 />
               </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
                 Triggers (Food, Stress, Sleep)
                 <textarea
                   rows={2}
                   placeholder="Meals, caffeine, stress, late night..."
                   value={triggers}
                   onChange={(e) => setTriggers(e.target.value)}
-                  style={{ backgroundColor: '#f6f1e7', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
+                  style={{ backgroundColor: '#FDDCBF', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
                 />
               </label>
 
               <button
                 type="submit"
                 style={{
-                  backgroundColor: '#5c1d33',
-                  color: '#fbf8f3',
+                  backgroundColor: '#701939',
+                  color: '#FFF3E6',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '10px 14px',
@@ -260,7 +260,7 @@ export function PcosSymptomBook() {
             {/* Right Page: Saved Pages */}
             <div
               style={{
-                backgroundColor: '#fbf8f3',
+                backgroundColor: '#FFF3E6',
                 border: '1px solid rgba(92, 29, 51, 0.16)',
                 borderRadius: '10px',
                 padding: '16px',
@@ -272,35 +272,35 @@ export function PcosSymptomBook() {
             >
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#5c1d33' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#701939' }}>
                     Right Page · Saved Entries
                   </span>
-                  <span style={{ fontSize: '12px', color: '#57534e', fontFamily: 'monospace' }}>
+                  <span style={{ fontSize: '12px', color: '#5D4E17', fontFamily: 'monospace' }}>
                     Page {pageIndex + 1} / {sortedEntries.length}
                   </span>
                 </div>
 
                 {!activeEntry ? (
-                  <p style={{ margin: 0, color: '#78716c', fontSize: '13px' }}>No saved entries yet. Write your first entry on the left page.</p>
+                  <p style={{ margin: 0, color: '#847530', fontSize: '13px' }}>No saved entries yet. Write your first entry on the left page.</p>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-                    <div style={{ fontFamily: 'monospace', fontWeight: 600, color: '#5c1d33' }}>
+                    <div style={{ fontFamily: 'monospace', fontWeight: 600, color: '#701939' }}>
                       {activeEntry.date}
                     </div>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '11px', textTransform: 'uppercase', color: '#57534e' }}>
+                      <strong style={{ display: 'block', fontSize: '11px', textTransform: 'uppercase', color: '#5D4E17' }}>
                         Cycle Notes
                       </strong>
                       <p style={{ margin: '2px 0 0' }}>{activeEntry.cycleNotes || '—'}</p>
                     </div>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '11px', textTransform: 'uppercase', color: '#57534e' }}>
+                      <strong style={{ display: 'block', fontSize: '11px', textTransform: 'uppercase', color: '#5D4E17' }}>
                         Symptoms
                       </strong>
                       <p style={{ margin: '2px 0 0' }}>{activeEntry.symptoms || '—'}</p>
                     </div>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '11px', textTransform: 'uppercase', color: '#57534e' }}>
+                      <strong style={{ display: 'block', fontSize: '11px', textTransform: 'uppercase', color: '#5D4E17' }}>
                         Triggers
                       </strong>
                       <p style={{ margin: '2px 0 0' }}>{activeEntry.triggers || '—'}</p>

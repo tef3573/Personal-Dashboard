@@ -129,9 +129,9 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
     <section
       aria-label="Sleep and Recovery"
       style={{
-        backgroundColor: '#f6f1e7',
+        backgroundColor: '#FDDCBF',
         border: '1px solid rgba(92, 29, 51, 0.22)',
-        borderLeft: '4px solid #5c1d33',
+        borderLeft: '4px solid #701939',
         borderRadius: '14px',
         padding: '22px',
         marginTop: '20px',
@@ -155,7 +155,7 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
               fontWeight: 600,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: '#5c1d33',
+              color: '#701939',
             }}
           >
             Recovery &amp; Sleep · #68
@@ -171,7 +171,7 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
             Sleep &amp; Recovery
           </h2>
         </div>
-        <div style={{ fontSize: '12px', color: '#57534e' }}>
+        <div style={{ fontSize: '12px', color: '#5D4E17' }}>
           Export ready: <strong>26.3k sleep</strong> · <strong>5.3k HRV</strong> · <strong>1.7k RHR</strong>
         </div>
       </div>
@@ -193,19 +193,19 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
           <div
             key={kpi.label}
             style={{
-              backgroundColor: '#fbf8f3',
+              backgroundColor: '#FFF3E6',
               border: '1px solid rgba(92, 29, 51, 0.14)',
               borderRadius: '10px',
               padding: '12px 14px',
             }}
           >
-            <div style={{ fontSize: '11px', color: '#57534e', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            <div style={{ fontSize: '11px', color: '#5D4E17', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               {kpi.label}
             </div>
             <div style={{ fontFamily: 'Georgia, serif', fontSize: '20px', fontWeight: 600, margin: '4px 0 2px' }}>
               {kpi.value}
             </div>
-            <div style={{ fontSize: '11px', color: '#78716c' }}>{kpi.sub}</div>
+            <div style={{ fontSize: '11px', color: '#847530' }}>{kpi.sub}</div>
           </div>
         ))}
       </div>
@@ -220,16 +220,16 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
           marginBottom: '14px',
         }}
       >
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Date
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Hours
           <input
             type="number"
@@ -239,15 +239,15 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
             value={hours}
             onChange={(e) => setHours(e.target.value)}
             required
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Recovery (1–5)
           <select
             value={quality}
             onChange={(e) => setQuality(e.target.value)}
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           >
             <option value="5">5 · Primed</option>
             <option value="4">4 · Good</option>
@@ -256,21 +256,21 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
             <option value="1">1 · Depleted</option>
           </select>
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#57534e' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
           Notes
           <input
             type="text"
             placeholder="e.g. Late caffeine"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
         <button
           type="submit"
           style={{
-            backgroundColor: '#5c1d33',
-            color: '#fbf8f3',
+            backgroundColor: '#701939',
+            color: '#FFF3E6',
             border: 'none',
             borderRadius: '8px',
             padding: '9px 14px',
@@ -292,7 +292,7 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                backgroundColor: '#fbf8f3',
+                backgroundColor: '#FFF3E6',
                 border: '1px solid rgba(92, 29, 51, 0.1)',
                 borderRadius: '8px',
                 padding: '8px 12px',
@@ -302,12 +302,12 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
               <div>
                 <span style={{ fontFamily: 'monospace', marginRight: '10px' }}>{entry.date}</span>
                 <strong>{entry.hours} hr</strong> · Quality {entry.quality}/5
-                {entry.notes && <span style={{ color: '#78716c', marginLeft: '8px' }}>{entry.notes}</span>}
+                {entry.notes && <span style={{ color: '#847530', marginLeft: '8px' }}>{entry.notes}</span>}
               </div>
               <button
                 type="button"
                 onClick={() => handleDelete(entry.id)}
-                style={{ background: 'none', border: 'none', color: '#78716c', cursor: 'pointer', fontSize: '12px' }}
+                style={{ background: 'none', border: 'none', color: '#847530', cursor: 'pointer', fontSize: '12px' }}
               >
                 Remove
               </button>

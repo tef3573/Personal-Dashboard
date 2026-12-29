@@ -154,9 +154,9 @@ export function FoodNutritionDiary() {
     <section
       aria-label="Food Diary and MyFitnessPal Import"
       style={{
-        backgroundColor: '#f6f1e7',
+        backgroundColor: '#FDDCBF',
         border: '1px solid rgba(92, 29, 51, 0.22)',
-        borderLeft: '4px solid #5c1d33',
+        borderLeft: '4px solid #701939',
         borderRadius: '14px',
         padding: '20px',
         marginTop: '16px',
@@ -164,7 +164,7 @@ export function FoodNutritionDiary() {
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '12px', marginBottom: '12px' }}>
         <div>
-          <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#5c1d33' }}>
+          <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#701939' }}>
             Food &amp; Nutrition · #70
           </div>
           <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '21px', margin: '2px 0 0' }}>
@@ -173,13 +173,13 @@ export function FoodNutritionDiary() {
         </div>
         <label
           style={{
-            backgroundColor: '#fbf8f3',
+            backgroundColor: '#FFF3E6',
             border: '1px solid rgba(92, 29, 51, 0.28)',
             borderRadius: '8px',
             padding: '7px 12px',
             fontSize: '12px',
             fontWeight: 600,
-            color: '#5c1d33',
+            color: '#701939',
             cursor: 'pointer',
           }}
         >
@@ -189,7 +189,7 @@ export function FoodNutritionDiary() {
       </div>
 
       {status && (
-        <p style={{ margin: '0 0 12px', fontSize: '12px', color: '#5c1d33', fontWeight: 600 }}>{status}</p>
+        <p style={{ margin: '0 0 12px', fontSize: '12px', color: '#701939', fontWeight: 600 }}>{status}</p>
       )}
 
       <form
@@ -201,16 +201,16 @@ export function FoodNutritionDiary() {
           marginBottom: '14px',
         }}
       >
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
-        <select value={meal} onChange={(e) => setMeal(e.target.value)} style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
+        <select value={meal} onChange={(e) => setMeal(e.target.value)} style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}>
           <option>Breakfast</option>
           <option>Lunch</option>
           <option>Dinner</option>
           <option>Snacks</option>
         </select>
-        <input type="text" placeholder="Food / meal" value={food} onChange={(e) => setFood(e.target.value)} required style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
-        <input type="number" placeholder="Calories (kcal)" value={calories} onChange={(e) => setCalories(e.target.value)} required style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
-        <button type="submit" style={{ backgroundColor: '#5c1d33', color: '#fbf8f3', border: 'none', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
+        <input type="text" placeholder="Food / meal" value={food} onChange={(e) => setFood(e.target.value)} required style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
+        <input type="number" placeholder="Calories (kcal)" value={calories} onChange={(e) => setCalories(e.target.value)} required style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
+        <button type="submit" style={{ backgroundColor: '#701939', color: '#FFF3E6', border: 'none', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
           + Add Food
         </button>
       </form>
@@ -218,7 +218,7 @@ export function FoodNutritionDiary() {
       {totalsByDay.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
           {totalsByDay.map(([d, kcal]) => (
-            <span key={d} style={{ backgroundColor: '#fbf8f3', border: '1px solid rgba(92, 29, 51, 0.14)', borderRadius: '999px', padding: '4px 10px', fontSize: '12px' }}>
+            <span key={d} style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.14)', borderRadius: '999px', padding: '4px 10px', fontSize: '12px' }}>
               <strong>{d}</strong>: {kcal.toLocaleString()} kcal
             </span>
           ))}
@@ -238,10 +238,10 @@ export function FoodNutritionDiary() {
           >
             <div>
               <span style={{ fontFamily: 'monospace', marginRight: '8px' }}>{row.date}</span>
-              <span style={{ color: '#5c1d33', marginRight: '8px' }}>{row.meal}</span>
+              <span style={{ color: '#701939', marginRight: '8px' }}>{row.meal}</span>
               <strong>{row.food}</strong>
             </div>
-            <div style={{ color: '#57534e' }}>
+            <div style={{ color: '#5D4E17' }}>
               {row.calories} kcal · {row.source === 'myfitnesspal_csv' ? 'MFP CSV' : 'Manual'}
             </div>
           </div>
