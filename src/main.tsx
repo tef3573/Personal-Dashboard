@@ -327,11 +327,14 @@ function App() {
   const [editTime, setEditTime] = useState('');
   const [editPriority, setEditPriority] = useState(false);
 
-  // Read-only Notion sync state
+  // Read/write Notion sync state
   const [notionSource, setNotionSource] = useState<'master-tasks' | 'uni-tasks' | 'exams'>('master-tasks');
   const [notionItems, setNotionItems] = useState<NotionItem[]>([]);
   const [notionLoading, setNotionLoading] = useState(false);
   const [notionError, setNotionError] = useState('');
+  const [notionText, setNotionText] = useState('');
+  const [notionDate, setNotionDate] = useState('');
+  const [notionSaving, setNotionSaving] = useState(false);
 
   // Supabase Auth & Cloud Sync state
   const [session, setSession] = useState<Session | null>(null);
@@ -359,6 +362,55 @@ function App() {
       setNotionItems([]);
     } finally {
       setNotionLoading(false);
+    }
+  };
+
+  const toggleNotionItem = async (item: NotionItem) => {
+    const nextDone = !item.done;
+    setNotionItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, done: nextDone } : x)));
+    setNotionError('');
+    try {
+      const res = await fetch('/api/notion', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pageId: item.id, source: notionSource, done: nextDone }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.message || json?.error || `Update failed (${res.status})`);
+    } catch (err: any) {
+      setNotionItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, done: item.done } : x)));
+      setNotionError(err?.message || 'Could not update Notion item.');
+    }
+  };
+
+  const addNotionItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!notionText.trim() || notionSaving) return;
+    setNotionSaving(true);
+    setNotionError('');
+    try {
+      const res = await fetch('/api/notion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: notionSource,
+          text: notionText.trim(),
+          date: notionDate || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.message || json?.error || `Create failed (${res.status})`);
+      if (json?.item) {
+        setNotionItems((prev) => [json.item, ...prev]);
+      } else {
+        await fetchNotion(notionSource);
+      }
+      setNotionText('');
+      setNotionDate('');
+    } catch (err: any) {
+      setNotionError(err?.message || 'Could not add Notion item.');
+    } finally {
+      setNotionSaving(false);
     }
   };
 
@@ -999,7 +1051,7 @@ function App() {
               <section className="panel" style={{ marginTop: 20, borderTopColor: 'var(--wine)' }}>
                 <div className="section-head">
                   <div>
-                    <div className="eyebrow">READ-ONLY SYNC</div>
+                    <div className="eyebrow">READ / WRITE SYNC</div>
                     <h2>Synced from Notion</h2>
                   </div>
                   <div className="filters" style={{ alignItems: 'center', gap: 6 }}>
@@ -1022,19 +1074,24 @@ function App() {
                     </button>
                   </div>
                 </div>
-                {notionLoading ? (
-                  <p className="empty">Syncing from Notion…</p>
-                ) : notionError ? (
-                  <p className="empty" role="alert">
+                {notionError && (
+                  <p className="empty" role="alert" style={{ color: '#b24747' }}>
                     {notionError}
                   </p>
+                )}
+                {notionLoading ? (
+                  <p className="empty">Syncing from Notion…</p>
                 ) : notionItems.length ? (
                   <div className="items">
                     {notionItems.slice(0, 12).map((item) => (
                       <div className="task-row" key={item.id}>
-                        <span className={`check ${item.done ? 'checked' : ''}`} aria-hidden="true">
+                        <button
+                          className={`check ${item.done ? 'checked' : ''}`}
+                          aria-label={`${item.done ? 'Uncheck' : 'Complete'} ${item.text}`}
+                          onClick={() => toggleNotionItem(item)}
+                        >
                           {item.done && <Check size={14} />}
-                        </span>
+                        </button>
                         <div className="task-content">
                           <span className={item.done ? 'strike' : ''}>{item.text}</span>
                           {item.priority && <span className="tiny-tag">{item.priority}</span>}
@@ -1057,6 +1114,24 @@ function App() {
                 ) : (
                   <p className="empty">No items returned from this Notion database.</p>
                 )}
+                <form className="entry-form" onSubmit={addNotionItem} style={{ marginTop: 14 }}>
+                  <input
+                    placeholder={`Add to ${notionSources.find((s) => s.id === notionSource)?.label || 'Notion'}…`}
+                    aria-label="New Notion task"
+                    value={notionText}
+                    onChange={(e) => setNotionText(e.target.value)}
+                    required
+                  />
+                  <input
+                    type="date"
+                    aria-label="Notion task date"
+                    value={notionDate}
+                    onChange={(e) => setNotionDate(e.target.value)}
+                  />
+                  <button className="primary-btn" type="submit" disabled={notionSaving}>
+                    <Plus size={15} /> {notionSaving ? 'Adding…' : 'Add to Notion'}
+                  </button>
+                </form>
               </section>
             </>
           )}
