@@ -36,7 +36,12 @@ export function AppleHealthImport({ db, userId }: Props) {
     }
   }
 
-  const sources = preview?.sources ?? [];
+  const previewObj = preview as (Preview & { sources?: string[] }) | null;
+  const sources = Array.isArray(previewObj?.sources)
+    ? previewObj.sources
+    : preview
+      ? ['apple_health', 'vesync', 'myfitnesspal']
+      : [];
   const primarySource = sources[0] ?? 'apple_health';
   const alternateSources = sources.slice(1);
 
