@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { scan, saveHealth, type Preview } from './appleHealth';
-import { supabase } from './supabase/supabase';
+import { supabase } from '../supabase/supabase';
 
 export function AppleHealthImport({userId}:{userId?:string}) {
   const [ready,setReady]=useState<{file:File; counts:Preview}>();

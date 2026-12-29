@@ -1,4 +1,4 @@
-import { AppleHealthImport } from './AppleHealthImport';
+import { AppleHealthImport } from './health/AppleHealthImport';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
