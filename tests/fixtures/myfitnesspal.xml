@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<HealthData locale="en_US">
+  <!-- Synthetic fixture. No user data. -->
+  <Record type="HKQuantityTypeIdentifierDietaryEnergyConsumed" sourceName="MyFitnessPal" unit="kcal" value="430" startDate="2027-01-04 19:30:00 -0500" endDate="2027-01-04 19:30:00 -0500"/>
+  <Record type="HKQuantityTypeIdentifierDietaryProtein" sourceName="MyFitnessPal" unit="g" value="30" startDate="2027-01-04 19:30:00 -0500" endDate="2027-01-04 19:30:00 -0500"/>
+  <Record type="HKQuantityTypeIdentifierDietaryCarbohydrates" sourceName="MyFitnessPal" unit="g" value="55" startDate="2027-01-04 19:30:00 -0500" endDate="2027-01-04 19:30:00 -0500"/>
+  <Record type="HKQuantityTypeIdentifierDietaryFatTotal" sourceName="MyFitnessPal" unit="g" value="10" startDate="2027-01-04 19:30:00 -0500" endDate="2027-01-04 19:30:00 -0500"/>
+  <Record type="HKQuantityTypeIdentifierDietarySodium" sourceName="MyFitnessPal" unit="g" value="0.25" startDate="2027-01-04 19:30:00 -0500" endDate="2027-01-04 19:30:00 -0500"/>
+  <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="MyFitnessPal" unit="lb" value="150" startDate="2027-01-04 08:00:00 -0500" endDate="2027-01-04 08:00:00 -0500"/>
+  <Record type="HKQuantityTypeIdentifierDietaryEnergyConsumed" sourceName="Another App" unit="kcal" value="430" startDate="2027-01-04 19:30:00 -0500" endDate="2027-01-04 19:30:00 -0500"/>
+</HealthData>

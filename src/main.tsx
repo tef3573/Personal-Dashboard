@@ -1,3 +1,4 @@
+import { AppleHealthImport } from './AppleHealthImport';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
@@ -1493,6 +1494,7 @@ function App() {
           {page === 'habits' && (
             <>
               {header('PHYSICAL & EMOTIONAL WELLNESS', 'The rituals', 'Consistency, not perfection.')}
+              <AppleHealthImport key={session?.user.id} userId={session?.user.id} />
               <section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="section-head">
                   <h2>Weekly habit rhythm</h2>
