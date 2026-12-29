@@ -16,6 +16,14 @@ const SOURCE_PRIORITY: Record<HealthSourceName, number> = {
   manual: 4,
 };
 
+export function normalizeHealthSource(rawSource: string): HealthSourceName {
+  const s = rawSource.toLowerCase();
+  if (s.includes('vesync')) return 'vesync';
+  if (s.includes('myfitnesspal')) return 'myfitnesspal';
+  if (s.includes('health')) return 'apple_health';
+  return 'manual';
+}
+
 export function buildDedupKey(e: HealthEventCandidate): string {
   const bucketMs = (e.bucketMinutes ?? 1440) * 60_000;
   const ts = Date.parse(e.recordedAt);

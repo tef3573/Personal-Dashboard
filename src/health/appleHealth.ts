@@ -1,3 +1,4 @@
+import { buildDedupKey, deduplicateHealthEvents, normalizeHealthSource } from "./dedup.ts";
 import { SaxesParser } from 'saxes';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -159,16 +160,49 @@ export async function saveHealth(db:SupabaseClient,user_id:string,file:Blob,prog
         if(!id) throw Error('source');
         sources.set(source,id);
       }
-      const rows=await Promise.all(batch.map(async({source,...sample})=>{
+      const prepared=await Promise.all(batch.map(async({source,...sample})=>{
         const identity=JSON.stringify([sample.kind,sample.label,sample.starts_at,sample.ends_at,sample.amount,sample.unit]);
         const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity));
         const record_key='xml1:'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-        return {...sample,user_id,import_id:job.id,source_id:sources.get(source),record_key};
+        const numericVal=typeof sample.amount==='number'?sample.amount:Number(sample.amount??0);
+        const candidate={
+          userId:user_id,
+          metricType:String(sample.label??sample.kind),
+          source:normalizeHealthSource(source),
+          recordedAt:String(sample.starts_at),
+          value:Number.isFinite(numericVal)?numericVal:0,
+          bucketMinutes:sample.kind==='workout'?5:1440,
+        };
+        const dedup_key=buildDedupKey(candidate);
+        return {candidate,row:{...sample,user_id,import_id:job.id,source_id:sources.get(source),record_key,dedup_key}};
       }));
-      const result=await db.from('health_events').upsert(rows,{onConflict:'user_id,source_id,record_key',ignoreDuplicates:true,count:'exact'});
+      const deduped=deduplicateHealthEvents(prepared.map(p=>p.candidate));
+      const alternatesByKey=new Map<string,Set<string>>();
+      for(const dup of deduped.duplicates){
+        const k=buildDedupKey(dup.kept);
+        const s=alternatesByKey.get(k)??new Set<string>();
+        s.add(dup.dropped.source);
+        alternatesByKey.set(k,s);
+      }
+      const winnerByKey=new Map<string,string>();
+      for(const win of deduped.unique){
+        winnerByKey.set(buildDedupKey(win),win.source);
+      }
+      const rowsByKey=new Map<string,(typeof prepared)[number]["row"]&{alternate_sources:string[]}>();
+      for(const item of prepared){
+        const k=item.row.dedup_key;
+        const winnerSource=winnerByKey.get(k);
+        if(winnerSource && normalizeHealthSource(item.source)!==winnerSource) continue;
+        if(!rowsByKey.has(k)){
+          rowsByKey.set(k,{...item.row,alternate_sources:Array.from(alternatesByKey.get(k)??[])});
+        }
+      }
+      const rows=Array.from(rowsByKey.values());
+      const batchDupCount=prepared.length-rows.length;
+      const result=await db.from('health_events').upsert(rows,{onConflict:'user_id,dedup_key',ignoreDuplicates:false,count:'exact'});
       if(result.error || result.count===null) throw Error('events');
       inserted+=result.count;
-      duplicates+=rows.length-result.count;
+      duplicates+=batchDupCount;
     },progress);
     await finish('complete');
     return {inserted,duplicates};
