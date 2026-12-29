@@ -2006,14 +2006,22 @@ function App() {
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
                 {header('HEALTH CENTER', 'Body, recovery & care', 'Physical wellness, workouts, sleep, PCOS symptoms, and medical appointments.')}
-                <button
-                  type="button"
-                  className="text-btn"
-                  onClick={() => setHealthSubpage('food')}
-                  style={{ marginBottom: '16px' }}
-                >
-                  Food & Nutrition →
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => navigate('habits')}
+                  >
+                    ← Habits &amp; Wellness
+                  </button>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => setHealthSubpage('food')}
+                  >
+                    Food &amp; Nutrition →
+                  </button>
+                </div>
               </div>
               <PhysicalWellnessDashboard
                 db={supabase ?? undefined}

@@ -106,23 +106,7 @@ export function PhysicalWellnessDashboard({
         }}
       >
         <div>
-          <button
-            type="button"
-            onClick={onBack}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              color: '#5c1d33',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              marginBottom: '6px',
-            }}
-          >
-            ← Back to Habits &amp; Wellness
-          </button>
-          <div
+<div
             style={{
               fontSize: '11px',
               fontWeight: 600,
@@ -131,7 +115,7 @@ export function PhysicalWellnessDashboard({
               color: '#5c1d33',
             }}
           >
-            Habits &amp; Wellness · Subpage
+            Health Center · Overview
           </div>
           <h1
             style={{
