@@ -467,7 +467,17 @@ function App() {
     setPage(p);
     setMobile(false);
     setQuery('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    if (!mobile) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobile(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobile]);
 
   const dayTasks = data.tasks
     .filter((t) => t.date === date)
