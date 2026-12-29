@@ -1,5 +1,5 @@
-import { standardizeMeasurement } from "./units.ts";
-import { buildDedupKey, deduplicateHealthEvents, normalizeHealthSource } from "./dedup.ts";
+import { standardizeMeasurement } from "./units";
+import { buildDedupKey, deduplicateHealthEvents, normalizeHealthSource } from "./dedup";
 import { SaxesParser } from 'saxes';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -196,7 +196,7 @@ export async function saveHealth(db:SupabaseClient,user_id:string,file:Blob,prog
       for(const item of prepared){
         const k=item.row.dedup_key;
         const winnerSource=winnerByKey.get(k);
-        if(winnerSource && normalizeHealthSource(item.source)!==winnerSource) continue;
+        if(winnerSource && item.candidate.source!==winnerSource) continue;
         if(!rowsByKey.has(k)){
           rowsByKey.set(k,{...item.row,alternate_sources:Array.from(alternatesByKey.get(k)??[])});
         }
