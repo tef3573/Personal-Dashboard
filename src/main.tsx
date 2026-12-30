@@ -1091,7 +1091,7 @@ function App() {
                   <p>Discipline without deprivation. Ambition without self-neglect.</p>
                 </div>
                 <div className="hero-pattern" aria-hidden="true">
-                  <img src="/pinterest/art6.jpeg" alt="Master Vision" className="mv-brand-mark" />
+                  <img src="/pinterest/art6.jpeg" alt="Master Vision" className="mv-banner-art" />
                 </div>
               </div>
               <div className="stat-grid">
