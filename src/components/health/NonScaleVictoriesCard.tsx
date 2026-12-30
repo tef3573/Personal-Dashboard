@@ -1,16 +1,16 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   NsvCategory,
   useNonScaleVictories,
-} from "../../hooks/useNonScaleVictories";
+} from '../../hooks/useNonScaleVictories';
 
 const CATEGORIES: NsvCategory[] = [
-  "Energy",
-  "Strength",
-  "Clothes",
-  "Sleep",
-  "Habits",
-  "Mindset",
+  'Energy',
+  'Strength',
+  'Clothes',
+  'Sleep',
+  'Habits',
+  'Mindset',
 ];
 
 function todayIso(): string {
@@ -21,9 +21,9 @@ export function NonScaleVictoriesCard() {
   const { entries, count, addVictory, deleteVictory } = useNonScaleVictories();
   const [isOpen, setIsOpen] = useState(false);
   const [date, setDate] = useState(todayIso);
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<NsvCategory>("Energy");
-  const [notes, setNotes] = useState("");
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<NsvCategory>('Energy');
+  const [notes, setNotes] = useState('');
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -35,8 +35,8 @@ export function NonScaleVictoriesCard() {
       category,
       notes: notes.trim() || undefined,
     });
-    setTitle("");
-    setNotes("");
+    setTitle('');
+    setNotes('');
   }
 
   return (
@@ -44,63 +44,185 @@ export function NonScaleVictoriesCard() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group w-full rounded-2xl border border-[#d4af37]/30 bg-gradient-to-br from-[#3b0d1b] via-[#2a0914] to-[#1c060d] p-6 text-left text-[#f7efe6] shadow-sm transition hover:border-[#d4af37]/60"
+        style={{
+          width: '100%',
+          minHeight: '148px',
+          borderRadius: '18px',
+          border: '1px solid rgba(229, 193, 88, 0.28)',
+          background:
+            'linear-gradient(135deg, #4b0c22 0%, #2e0715 58%, #1d040d 100%)',
+          padding: '26px 28px',
+          textAlign: 'left',
+          color: '#f7efe6',
+          cursor: 'pointer',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.28)',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+        }}
       >
-        <p className="text-[11px] font-semibold tracking-[0.18em] text-[#e5c158] uppercase">
+        <div
+          style={{
+            fontSize: '11px',
+            fontWeight: 600,
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            color: '#d9a7b8',
+          }}
+        >
           Non-Scale Victories · #72
-        </p>
-        <h3 className="mt-2 font-serif text-2xl font-medium text-[#fff8f0]">
+        </div>
+        <div
+          style={{
+            marginTop: '8px',
+            fontFamily: 'Georgia, "Times New Roman", serif',
+            fontSize: '26px',
+            fontWeight: 500,
+            lineHeight: 1.2,
+            color: '#fff8f0',
+          }}
+        >
           The Wins &amp; Milestones Log
-        </h3>
-        <p className="mt-2 text-sm text-[#e6d5dc]">
-          Click to unlatch and open · {count}{" "}
-          {count === 1 ? "saved victory" : "saved victories"}
-        </p>
+        </div>
+        <div
+          style={{
+            marginTop: '10px',
+            fontSize: '13px',
+            color: '#e6d5dc',
+          }}
+        >
+          Click to unlatch and open · {count}{' '}
+          {count === 1 ? 'saved victory' : 'saved victories'}
+        </div>
       </button>
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Non-Scale Victories Log"
+          onClick={() => setIsOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(12, 4, 8, 0.72)',
+            padding: '16px',
+          }}
         >
-          <div className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#d4af37]/35 bg-[#240811] p-6 text-[#f7efe6] shadow-xl">
-            <div className="flex items-start justify-between gap-4">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '580px',
+              maxHeight: '85vh',
+              overflowY: 'auto',
+              borderRadius: '18px',
+              border: '1px solid rgba(229, 193, 88, 0.35)',
+              backgroundColor: '#240811',
+              padding: '24px',
+              color: '#f7efe6',
+              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.5)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+            >
               <div>
-                <p className="text-[11px] font-semibold tracking-[0.18em] text-[#e5c158] uppercase">
+                <div
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    letterSpacing: '0.18em',
+                    textTransform: 'uppercase',
+                    color: '#e5c158',
+                  }}
+                >
                   Non-Scale Victories · #72
-                </p>
-                <h2 className="mt-1 font-serif text-2xl text-[#fff8f0]">
+                </div>
+                <h2
+                  style={{
+                    margin: '6px 0 0',
+                    fontFamily: 'Georgia, "Times New Roman", serif',
+                    fontSize: '26px',
+                    fontWeight: 500,
+                    color: '#fff8f0',
+                  }}
+                >
                   The Wins &amp; Milestones Log
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-lg border border-white/15 px-3 py-1.5 text-sm text-[#f7efe6] hover:bg-white/10"
+                style={{
+                  borderRadius: '8px',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  backgroundColor: 'transparent',
+                  color: '#f7efe6',
+                  padding: '6px 12px',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                }}
               >
                 Close
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-5 space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block text-xs text-[#e6d5dc]">
+            <form
+              onSubmit={handleSubmit}
+              style={{
+                marginTop: '20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                  gap: '12px',
+                }}
+              >
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#e6d5dc' }}>
                   Date
                   <input
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-white/15 bg-[#16050a] px-3 py-2 text-sm text-white"
+                    style={{
+                      borderRadius: '8px',
+                      border: '1px solid rgba(255, 255, 255, 0.18)',
+                      backgroundColor: '#16050a',
+                      color: '#ffffff',
+                      padding: '8px 10px',
+                      fontSize: '14px',
+                    }}
                   />
                 </label>
-                <label className="block text-xs text-[#e6d5dc]">
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#e6d5dc' }}>
                   Category
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as NsvCategory)}
-                    className="mt-1 w-full rounded-lg border border-white/15 bg-[#16050a] px-3 py-2 text-sm text-white"
+                    style={{
+                      borderRadius: '8px',
+                      border: '1px solid rgba(255, 255, 255, 0.18)',
+                      backgroundColor: '#16050a',
+                      color: '#ffffff',
+                      padding: '8px 10px',
+                      fontSize: '14px',
+                    }}
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -111,7 +233,7 @@ export function NonScaleVictoriesCard() {
                 </label>
               </div>
 
-              <label className="block text-xs text-[#e6d5dc]">
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#e6d5dc' }}>
                 Victory
                 <input
                   type="text"
@@ -119,59 +241,116 @@ export function NonScaleVictoriesCard() {
                   placeholder="e.g., Jeans buttoned comfortably, steady afternoon energy"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-[#16050a] px-3 py-2 text-sm text-white placeholder:text-white/40"
+                  style={{
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255, 255, 255, 0.18)',
+                    backgroundColor: '#16050a',
+                    color: '#ffffff',
+                    padding: '8px 10px',
+                    fontSize: '14px',
+                  }}
                 />
               </label>
 
-              <label className="block text-xs text-[#e6d5dc]">
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#e6d5dc' }}>
                 Notes (optional)
                 <textarea
-                  rows={2}
+                  rows={3}
                   placeholder="Context, how it felt, or what supported it..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-[#16050a] px-3 py-2 text-sm text-white placeholder:text-white/40"
+                  style={{
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255, 255, 255, 0.18)',
+                    backgroundColor: '#16050a',
+                    color: '#ffffff',
+                    padding: '8px 10px',
+                    fontSize: '14px',
+                    resize: 'vertical',
+                  }}
                 />
               </label>
 
-              <button
-                type="submit"
-                className="rounded-lg bg-[#e5c158] px-4 py-2 text-sm font-semibold text-[#240811] hover:bg-[#f0d175]"
-              >
-                + Save Victory
-              </button>
+              <div>
+                <button
+                  type="submit"
+                  style={{
+                    border: 'none',
+                    borderRadius: '8px',
+                    backgroundColor: '#e5c158',
+                    color: '#240811',
+                    padding: '9px 16px',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  + Save Victory
+                </button>
+              </div>
             </form>
 
-            <div className="mt-6 space-y-2.5">
+            <div
+              style={{
+                marginTop: '22px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+              }}
+            >
               {entries.length === 0 ? (
-                <p className="rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-[#d8c4cc]">
+                <p
+                  style={{
+                    margin: 0,
+                    borderRadius: '10px',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                    padding: '14px',
+                    fontSize: '13px',
+                    color: '#d8c4cc',
+                  }}
+                >
                   No victories logged yet. Add your first non-scale win above.
                 </p>
               ) : (
                 entries.map((entry) => (
                   <div
                     key={entry.id}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-black/25 p-3.5"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                      borderRadius: '10px',
+                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      backgroundColor: 'rgba(0, 0, 0, 0.24)',
+                      padding: '12px 14px',
+                    }}
                   >
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#e5c158]">
-                        <span>{entry.date}</span>
-                        <span>·</span>
-                        <span>{entry.category}</span>
+                      <div style={{ fontSize: '12px', color: '#e5c158' }}>
+                        {entry.date} · {entry.category}
                       </div>
-                      <p className="mt-1 font-medium text-[#fff8f0]">
+                      <div style={{ marginTop: '4px', fontSize: '15px', fontWeight: 600, color: '#fff8f0' }}>
                         {entry.title}
-                      </p>
+                      </div>
                       {entry.notes && (
-                        <p className="mt-1 text-xs text-[#d8c4cc]">
+                        <div style={{ marginTop: '4px', fontSize: '13px', color: '#d8c4cc' }}>
                           {entry.notes}
-                        </p>
+                        </div>
                       )}
                     </div>
                     <button
                       type="button"
                       onClick={() => deleteVictory(entry.id)}
-                      className="text-xs text-rose-200/75 hover:text-rose-100"
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#f2b8c6',
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                        padding: '2px 4px',
+                      }}
                     >
                       Remove
                     </button>
