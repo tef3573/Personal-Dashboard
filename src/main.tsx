@@ -33,6 +33,7 @@ import {
   Trash2,
   LogOut,
   RefreshCw, HeartPulse, Wallet } from 'lucide-react';
+import { WineGlassHydration } from "./components/WineGlassHydration";
 import { supabase } from './supabase/supabase';
 import './styles.css';
 
@@ -1151,6 +1152,7 @@ function App() {
                       <div>
                         <div className="eyebrow">RITUALS</div>
                         <h2>Daily habits</h2>
+                        <WineGlassHydration targetGlasses={3} ozPerGlass={24} />
                       </div>
                       <button className="text-btn" onClick={() => navigate('habits')}>
                         View all <ArrowUpRight size={14} />
