@@ -84,7 +84,7 @@ export const WineGlassHydration: React.FC<WineGlassHydrationProps> = ({
 
   const triggerPour = (dir: 1 | -1, targetIdx: number) => {
     setSlosh({
-      amp: dir > 0 ? 9.5 : 6.0,
+      amp: dir > 0 ? 10 : 6,
       tilt: dir > 0 ? 18 : -10,
       pouringIdx: targetIdx,
     });
@@ -226,11 +226,15 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
   onClick,
 }) => {
   const clamped = Math.max(0, Math.min(1, fill));
-  // ViewBox 0 0 316 460: bowl interior runs roughly from y=45 to y=275
-  const bowlBottom = 278;
-  const bowlTop = 48;
+  // Bowl interior in viewBox "0 0 316 460": top rim ~ 42, bottom of bowl ~ 274
+  const bowlBottom = 274;
+  const bowlTop = 44;
   const levelY =
-    clamped === 0 ? bowlBottom + 30 : bowlBottom - clamped * (bowlBottom - bowlTop);
+    clamped === 0 ? bowlBottom + 24 : bowlBottom - clamped * (bowlBottom - bowlTop);
+
+  // Inner bowl clip path so water fills ONLY the bowl and never the stem/base
+  const bowlClipD =
+    "M 66 44 L 250 44 C 254 132, 232 232, 158 274 C 84 232, 62 132, 66 44 Z";
 
   return (
     <button
@@ -250,27 +254,23 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
         aria-hidden="true"
       >
         <defs>
-          <clipPath id={`glass-clip-${id}`} clipPathUnits="userSpaceOnUse">
-            <path
-              d={TRACED_GLASS_PATH}
-              transform="translate(0, 460) scale(0.1, -0.1)"
-              clipRule="evenodd"
-            />
+          <clipPath id={`bowl-clip-${id}`}>
+            <path d={bowlClipD} />
           </clipPath>
 
           <linearGradient id={`blue-water-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8fd3ff" stopOpacity="0.92" />
-            <stop offset="45%" stopColor="#3590f3" stopOpacity="0.94" />
-            <stop offset="100%" stopColor="#164b9e" stopOpacity="0.98" />
+            <stop offset="0%" stopColor="#8fd3ff" stopOpacity="0.94" />
+            <stop offset="48%" stopColor="#3590f3" stopOpacity="0.96" />
+            <stop offset="100%" stopColor="#164b9e" stopOpacity="0.99" />
           </linearGradient>
 
           <linearGradient id={`blue-water-back-${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#bce6ff" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#2673d6" stopOpacity="0.72" />
+            <stop offset="0%" stopColor="#bce6ff" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#2673d6" stopOpacity="0.76" />
           </linearGradient>
         </defs>
 
-        {/* Glass silhouette backing */}
+        {/* Subtle full-glass silhouette backing */}
         <path
           d={TRACED_GLASS_PATH}
           transform="translate(0, 460) scale(0.1, -0.1)"
@@ -278,8 +278,8 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
           clipRule="evenodd"
         />
 
-        {/* Blue water clipped to traced glass */}
-        <g clipPath={`url(#glass-clip-${id})`}>
+        {/* Blue water clipped strictly to the bowl */}
+        <g clipPath={`url(#bowl-clip-${id})`}>
           <g
             style={{
               transform: `translateY(${levelY}px) rotate(${-tilt * 0.65}deg)`,
@@ -305,28 +305,28 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
                 y2="2"
                 stroke="#dff4ff"
                 strokeWidth="3"
-                strokeOpacity="0.78"
+                strokeOpacity="0.82"
               />
             )}
           </g>
 
           {clamped > 0.15 && (
             <>
-              <circle className="mv-bubble mv-b1" cx="122" cy={bowlBottom - 16} r="5.5" />
-              <circle className="mv-bubble mv-b2" cx="164" cy={bowlBottom - 8} r="4" />
-              <circle className="mv-bubble mv-b3" cx="196" cy={bowlBottom - 22} r="6" />
+              <circle className="mv-bubble mv-b1" cx="122" cy={bowlBottom - 26} r="5.5" fill="#dff4ff" fillOpacity="0.7" />
+              <circle className="mv-bubble mv-b2" cx="164" cy={bowlBottom - 16} r="4" fill="#dff4ff" fillOpacity="0.6" />
+              <circle className="mv-bubble mv-b3" cx="196" cy={bowlBottom - 34} r="6" fill="#dff4ff" fillOpacity="0.65" />
             </>
           )}
         </g>
 
-        {/* Crisp brass outline */}
+        {/* Crisp brass outline for full glass (bowl + stem + base) */}
         <path
           d={TRACED_GLASS_PATH}
           transform="translate(0, 460) scale(0.1, -0.1)"
           fill="none"
           stroke="var(--mv-champagne-brass, #D4B475)"
           strokeWidth="22"
-          strokeOpacity="0.9"
+          strokeOpacity="0.92"
         />
       </svg>
     </button>
