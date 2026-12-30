@@ -2049,9 +2049,7 @@ function App() {
                     label: `${g.title} · ${t.text}`,
                   }))
                 )}
-              {page === 'finance' && (
-                <FinancialHeadquartersPage />
-              )}
+
                 onSyncTacticCount={(tacticId, weekKey, delta) =>
                   setData((d) => ({
                     ...d,
@@ -2085,6 +2083,12 @@ function App() {
                 null
               </div>
             </>
+          )}
+
+          {page === 'finance' && (
+            <section className="panel" style={{ borderLeft: '4px solid #3b6e5c' }}>
+              <FinancialHeadquartersPage />
+            </section>
           )}
 
           {page === 'settings' && (
