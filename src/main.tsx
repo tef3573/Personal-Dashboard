@@ -1,4 +1,11 @@
 import { AppleHealthImport } from './health/AppleHealthImport';
+import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
+import { WorkoutTracker } from './health/WorkoutTracker';
+import { SleepRecoveryTracker } from './health/SleepRecoveryTracker';
+import { MedicalAppointmentTracker } from './health/MedicalAppointmentTracker';
+import { PcosSymptomBook } from './health/PcosSymptomBook';
+import { NonScaleVictoriesCard } from './components/health/NonScaleVictoriesCard';
+import { FoodNutritionDiary } from './health/FoodNutritionDiary';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
@@ -24,7 +31,7 @@ import {
   Moon,
   Trash2,
   LogOut,
-  RefreshCw,
+  RefreshCw, HeartPulse
 } from 'lucide-react';
 import { supabase } from './supabase/supabase';
 import './styles.css';
@@ -320,6 +327,7 @@ const nav = [
   { id: 'today', label: 'Command Center', icon: LayoutDashboard },
   { id: 'goals', label: '12 Week Year', icon: Target },
   { id: 'habits', label: 'Habits & Wellness', icon: CircleCheck },
+  { id: 'health', label: 'Health Center', icon: HeartPulse },
   { id: 'journal', label: 'Inner World', icon: BookOpen },
   { id: 'quests', label: 'Side Quest Club', icon: Compass },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
@@ -344,6 +352,7 @@ const emptyJournal: Journal = { mood: '', capacity: '', note: '' };
 function App() {
   const [data, setData] = useState<Data>(load);
   const [page, setPage] = useState('today');
+  const [healthSubpage, setHealthSubpage] = useState<'center' | 'food'>('center');
   const [date, setDate] = useState(today);
   const [cycle, setCycle] = useState(1);
   const [week, setWeek] = useState(1);
@@ -1985,8 +1994,98 @@ function App() {
               </section>
             </>
           )}
+
+          {page === 'health' && healthSubpage === 'food' && (
+            <section className="panel" style={{ borderLeft: '4px solid #5c1d33' }}>
+              <button
+                type="button"
+                className="text-btn"
+                onClick={() => setHealthSubpage('center')}
+                style={{ marginBottom: '8px' }}
+              >
+                ← Back to Health Center
+              </button>
+              {header('HEALTH CENTER · SUBPAGE', 'Food & Nutrition', 'Recipe diary, meal planning, and nutrition logs.')}
+              <FoodNutritionDiary />
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "16px", alignItems: "stretch" }}>
+                <PcosSymptomBook />
+                <NonScaleVictoriesCard />
+              </div>
+            </section>
+          )}
+          {page === 'health' && healthSubpage === 'center' && (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
+                {header('HEALTH CENTER', 'Body, recovery & care', 'Physical wellness, workouts, sleep, PCOS symptoms, and medical appointments.')}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => navigate('habits')}
+                  >
+                    ← Habits &amp; Wellness
+                  </button>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => setHealthSubpage('food')}
+                  >
+                    Food &amp; Nutrition →
+                  </button>
+                </div>
+              </div>
+              <PhysicalWellnessDashboard
+                db={supabase ?? undefined}
+                userId={session?.user.id}
+                onBack={() => navigate('habits')}
+              />
+              <WorkoutTracker
+                activeWeekKey={wk}
+                tacticOptions={activeGoals.flatMap((g) =>
+                  g.tactics.map((t) => ({
+                    id: t.id,
+                    goalId: g.id,
+                    label: `${g.title} · ${t.text}`,
+                  }))
+                )}
+                onSyncTacticCount={(tacticId, weekKey, delta) =>
+                  setData((d) => ({
+                    ...d,
+                    goals: d.goals.map((g) => ({
+                      ...g,
+                      tactics: g.tactics.map((t) =>
+                        t.id === tacticId
+                          ? {
+                              ...t,
+                              logs: {
+                                ...t.logs,
+                                [weekKey]: Math.max(0, (t.logs[weekKey] || 0) + delta),
+                              },
+                            }
+                          : t
+                      ),
+                    })),
+                  }))
+                }
+              />
+              <SleepRecoveryTracker db={supabase ?? undefined} userId={session?.user.id} />
+              <MedicalAppointmentTracker />
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                  gap: '16px',
+                  marginTop: '20px',
+                }}
+              >
+                null
+              </div>
+            </>
+          )}
+
           {page === 'settings' && (
             <>
+              <AppleHealthImport key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
               {header('PREFERENCES & DATA', 'Make it yours', 'Your workspace, your rules.')}
               <div className="settings-grid">
                 <section className="panel" style={{ borderTopColor: '#626420' }}>
