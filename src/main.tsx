@@ -4,6 +4,7 @@ import { WorkoutTracker } from './health/WorkoutTracker';
 import { SleepRecoveryTracker } from './health/SleepRecoveryTracker';
 import { MedicalAppointmentTracker } from './health/MedicalAppointmentTracker';
 import { PcosSymptomBook } from './health/PcosSymptomBook';
+import { NonScaleVictoriesCard } from './components/health/NonScaleVictoriesCard';
 import { FoodNutritionDiary } from './health/FoodNutritionDiary';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -2005,7 +2006,10 @@ function App() {
               </button>
               {header('HEALTH CENTER · SUBPAGE', 'Food & Nutrition', 'Recipe diary, meal planning, and nutrition logs.')}
               <FoodNutritionDiary />
-              <PcosSymptomBook />
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "16px", alignItems: "start" }}>
+                <PcosSymptomBook />
+                <NonScaleVictoriesCard />
+              </div>
             </section>
           )}
           {page === 'health' && healthSubpage === 'center' && (
