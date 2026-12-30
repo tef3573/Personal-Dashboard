@@ -226,11 +226,11 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
   onClick,
 }) => {
   const clamped = Math.max(0, Math.min(1, fill));
-  // Bowl interior in viewBox "0 0 316 460": top rim ~ 42, bottom of bowl ~ 274
+  // Bowl interior in viewBox "0 0 316 460": top rim ~ 44, bottom of bowl ~ 274
   const bowlBottom = 274;
   const bowlTop = 44;
   const levelY =
-    clamped === 0 ? bowlBottom + 24 : bowlBottom - clamped * (bowlBottom - bowlTop);
+    clamped === 0 ? bowlBottom + 28 : bowlBottom - clamped * (bowlBottom - bowlTop);
 
   // Inner bowl clip path so water fills ONLY the bowl and never the stem/base
   const bowlClipD =
@@ -258,27 +258,44 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
             <path d={bowlClipD} />
           </clipPath>
 
+          {/* Multi-stop water body: bright surface, clear mid, deep refraction base */}
           <linearGradient id={`blue-water-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8fd3ff" stopOpacity="0.94" />
-            <stop offset="48%" stopColor="#3590f3" stopOpacity="0.96" />
-            <stop offset="100%" stopColor="#164b9e" stopOpacity="0.99" />
+            <stop offset="0%" stopColor="#b8e7ff" stopOpacity="0.88" />
+            <stop offset="16%" stopColor="#5ab4ff" stopOpacity="0.82" />
+            <stop offset="62%" stopColor="#2676dc" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#10397a" stopOpacity="0.98" />
           </linearGradient>
 
           <linearGradient id={`blue-water-back-${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#bce6ff" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#2673d6" stopOpacity="0.76" />
+            <stop offset="0%" stopColor="#d9f3ff" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#1e63bf" stopOpacity="0.68" />
           </linearGradient>
+
+          {/* Horizontal glass curvature shading (left highlight -> core -> right rim) */}
+          <linearGradient id={`glass-refraction-${id}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
+            <stop offset="18%" stopColor="#ffffff" stopOpacity="0.06" />
+            <stop offset="52%" stopColor="#0b2244" stopOpacity="0.04" />
+            <stop offset="84%" stopColor="#091b38" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#e8f6ff" stopOpacity="0.35" />
+          </linearGradient>
+
+          {/* Subtle caustic glow at the bottom of the bowl */}
+          <radialGradient id={`caustic-${id}`} cx="50%" cy="88%" r="55%">
+            <stop offset="0%" stopColor="#b9ecff" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#164b9e" stopOpacity="0" />
+          </radialGradient>
         </defs>
 
         {/* Subtle full-glass silhouette backing */}
         <path
           d={TRACED_GLASS_PATH}
           transform="translate(0, 460) scale(0.1, -0.1)"
-          fill="rgba(246, 234, 224, 0.08)"
+          fill="rgba(246, 234, 224, 0.07)"
           clipRule="evenodd"
         />
 
-        {/* Blue water clipped strictly to the bowl */}
+        {/* Liquid + refraction clipped strictly to the bowl */}
         <g clipPath={`url(#bowl-clip-${id})`}>
           <g
             style={{
@@ -287,34 +304,77 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
               transition: "transform 480ms cubic-bezier(0.22, 1.25, 0.36, 1)",
             }}
           >
+            {/* Back wave */}
             <path
               className="mv-blue-wave-back"
               d={`M -120 0 Q -60 ${-sloshAmp}, 0 0 T 120 0 T 240 0 T 360 0 T 480 0 V 320 H -120 Z`}
               fill={`url(#blue-water-back-${id})`}
             />
+            {/* Front wave */}
             <path
               className="mv-blue-wave-front"
               d={`M -120 4 Q -60 ${4 + sloshAmp * 0.85}, 0 4 T 120 4 T 240 4 T 360 4 T 480 4 V 320 H -120 Z`}
               fill={`url(#blue-water-${id})`}
             />
+            {/* Caustic depth inside the water */}
+            <rect
+              x="-40"
+              y="10"
+              width="396"
+              height="290"
+              fill={`url(#caustic-${id})`}
+            />
+            {/* Elliptical surface meniscus */}
             {clamped > 0.02 && (
-              <line
-                x1="-60"
-                y1="2"
-                x2="376"
-                y2="2"
-                stroke="#dff4ff"
-                strokeWidth="3"
-                strokeOpacity="0.82"
-              />
+              <>
+                <ellipse
+                  cx="158"
+                  cy="4"
+                  rx="102"
+                  ry="8"
+                  fill="none"
+                  stroke="#e9f8ff"
+                  strokeWidth="2.4"
+                  strokeOpacity="0.72"
+                />
+                <line
+                  x1="68"
+                  y1="3"
+                  x2="248"
+                  y2="3"
+                  stroke="#ffffff"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.55"
+                />
+              </>
             )}
           </g>
 
+          {/* Glass wall curvature & specular streak over the water */}
+          <rect
+            x="55"
+            y="40"
+            width="206"
+            height="245"
+            fill={`url(#glass-refraction-${id})`}
+            pointerEvents="none"
+          />
+          <path
+            d="M 88 64 C 80 120, 84 185, 108 232"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeOpacity="0.22"
+            pointerEvents="none"
+          />
+
+          {/* Rising micro-bubbles */}
           {clamped > 0.15 && (
             <>
-              <circle className="mv-bubble mv-b1" cx="122" cy={bowlBottom - 26} r="5.5" fill="#dff4ff" fillOpacity="0.7" />
-              <circle className="mv-bubble mv-b2" cx="164" cy={bowlBottom - 16} r="4" fill="#dff4ff" fillOpacity="0.6" />
-              <circle className="mv-bubble mv-b3" cx="196" cy={bowlBottom - 34} r="6" fill="#dff4ff" fillOpacity="0.65" />
+              <circle className="mv-bubble mv-b1" cx="122" cy={bowlBottom - 24} r="4.5" fill="#e9f8ff" />
+              <circle className="mv-bubble mv-b2" cx="162" cy={bowlBottom - 14} r="3" fill="#e9f8ff" />
+              <circle className="mv-bubble mv-b3" cx="194" cy={bowlBottom - 32} r="5" fill="#e9f8ff" />
             </>
           )}
         </g>

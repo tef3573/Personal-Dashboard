@@ -669,3 +669,20 @@ footer span { margin: 0 5px; color: var(--olive); }
   }
 }
 /* === HYDRATION V3 POLISH END === */
+
+/* === HYDRATION BUBBLES & GLASS POLISH === */
+.mv-bubble {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mv-b1 { animation: mv-bubble-rise 3.4s ease-in infinite; }
+.mv-b2 { animation: mv-bubble-rise 4.2s ease-in 1.1s infinite; }
+.mv-b3 { animation: mv-bubble-rise 3.8s ease-in 2.1s infinite; }
+
+@keyframes mv-bubble-rise {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  20% { opacity: 0.72; }
+  80% { opacity: 0.45; }
+  100% { transform: translateY(-130px) scale(1.1); opacity: 0; }
+}
