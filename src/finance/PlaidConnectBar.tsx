@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { usePlaidLink } from 'react-plaid-link';
+import { usePlaidLink, type PlaidLinkOnSuccessMetadata } from 'react-plaid-link';
 import { supabase } from '../supabase/supabase';
 
 export const PlaidConnectBar: React.FC<{ onSynced?: () => void }> = ({ onSynced }) => {
@@ -31,7 +31,11 @@ export const PlaidConnectBar: React.FC<{ onSynced?: () => void }> = ({ onSynced 
   }, [invokePlaid]);
 
   const onSuccess = useCallback(
-    async (public_token: string, metadata: { institution?: { name?: string } }) => {
+    async (public_token: string | null, metadata: PlaidLinkOnSuccessMetadata) => {
+      if (!public_token) {
+        setStatus('Missing public_token from Plaid Link');
+        return;
+      }
       setBusy(true);
       setStatus('Linking bank…');
       try {
