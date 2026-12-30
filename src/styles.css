@@ -707,3 +707,26 @@ footer span { margin: 0 5px; color: var(--olive); }
 .mv-hydration-card {
   margin-bottom: 4px;
 }
+
+/* === HYDRATION RITUAL MATTE AESTHETIC MATCH === */
+.mv-hydration-card {
+  background: var(--mv-panel-bg, #220b12);
+  border: 1px solid rgba(246, 234, 224, 0.14);
+  border-radius: 14px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.mv-glass-btn {
+  background: rgba(246, 234, 224, 0.05);
+  border-color: rgba(246, 234, 224, 0.22);
+}
+
+.mv-glass-btn--primary {
+  background: rgba(143, 150, 121, 0.18);
+  border-color: rgba(143, 150, 121, 0.48);
+}
+
+.mv-wine-glass-svg {
+  filter: none;
+}
