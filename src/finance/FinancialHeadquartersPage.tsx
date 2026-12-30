@@ -1,3 +1,4 @@
+import './finance.css';
 import React, { useState } from 'react';
 import { DebtAndTermsTracker } from './DebtAndTermsTracker';
 import { HoldingsTracker } from './HoldingsTracker';
