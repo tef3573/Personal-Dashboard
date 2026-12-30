@@ -57,6 +57,37 @@ export function WorkoutTracker({
   const [filterExercise, setFilterExercise] = useState<string>('ALL');
   const [linksByWorkoutId, setLinksByWorkoutId] = useState<Record<string, WorkoutTacticLink>>(() => readWorkoutTacticLinks());
 
+  function handleLinkChange(sessionId: string, nextTacticId: string) {
+    const prevLink = linksByWorkoutId[sessionId];
+    if (prevLink && onSyncTacticCount) {
+      onSyncTacticCount(prevLink.tacticId, prevLink.weekKey, -1);
+    }
+
+    const nextLinks = { ...linksByWorkoutId };
+    if (!nextTacticId) {
+      delete nextLinks[sessionId];
+      setLinksByWorkoutId(nextLinks);
+      writeWorkoutTacticLinks(nextLinks);
+      return;
+    }
+
+    const matched = tacticOptions.find((opt) => opt.id === nextTacticId);
+    const weekKey = activeWeekKey || new Date().toISOString().slice(0, 10);
+    nextLinks[sessionId] = {
+      workoutId: sessionId,
+      goalId: matched?.goalId || '',
+      tacticId: nextTacticId,
+      weekKey,
+      linkedAt: new Date().toISOString(),
+    };
+    setLinksByWorkoutId(nextLinks);
+    writeWorkoutTacticLinks(nextLinks);
+
+    if (onSyncTacticCount) {
+      onSyncTacticCount(nextTacticId, weekKey, 1);
+    }
+  }
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
@@ -359,7 +390,24 @@ export function WorkoutTracker({
                   <td style={{ padding: '8px 6px', color: '#701939', fontWeight: isPR ? 600 : 400 }}>
                     {vol.toLocaleString()} {isPR ? '· PR' : ''}
                   </td>
-                  <td style={{ padding: '8px 6px', textAlign: 'right' }}>
+                                    <td style={{ padding: '8px 6px' }}>
+                    {tacticOptions.length > 0 ? (
+                      <select
+                        aria-label="Link to 12 Week Year tactic"
+                        value={linksByWorkoutId[s.id]?.tacticId || ''}
+                        onChange={(e) => handleLinkChange(s.id, e.target.value)}
+                        style={{ fontSize: '12px', padding: '4px 6px', borderRadius: '6px', maxWidth: '220px' }}
+                      >
+                        <option value="">Link to 12 Week Year tactic…</option>
+                        {tacticOptions.map((opt) => (
+                          <option key={opt.id} value={opt.id}>{opt.label}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span style={{ fontSize: '11px', color: '#847530' }}>No cycle tactics</span>
+                    )}
+                  </td>
+<td style={{ padding: '8px 6px', textAlign: 'right' }}>
                     <button
                       type="button"
                       onClick={() => handleDelete(s.id)}
