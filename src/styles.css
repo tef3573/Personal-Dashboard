@@ -822,6 +822,6 @@ section.mv-hydration-card.mv-hydration-card {
 /* === MATCH FOCUS TOP ACCENT BAND ON HYDRATION RITUAL === */
 .dashboard-grid .mv-hydration-card,
 section.mv-hydration-card.mv-hydration-card {
-  border-top: 3px solid var(--berry, var(--grass, #626420)) !important;
+  border-top: 3px solid var(--dark-wine) !important;
   border-radius: 0 !important;
 }
