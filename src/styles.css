@@ -595,3 +595,77 @@ footer span { margin: 0 5px; color: var(--olive); }
 .dashboard-grid > .stack-col > .panel:last-child {
   margin-top: auto;
 }
+
+
+/* === HYDRATION V3 POLISH START === */
+.mv-hydration-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.mv-hydration-eyebrow {
+  color: #8f9679 !important;
+}
+
+.mv-hydration-bonus {
+  color: #8fd3ff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mv-blue-wave-front {
+  animation: mv-blue-wave-drift 2.8s ease-in-out infinite;
+}
+
+.mv-blue-wave-back {
+  animation: mv-blue-wave-drift 4.1s ease-in-out infinite reverse;
+}
+
+@keyframes mv-blue-wave-drift {
+  0% { transform: translateX(0px); }
+  50% { transform: translateX(-120px); }
+  100% { transform: translateX(0px); }
+}
+
+.mv-confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.mv-confetti-piece {
+  position: absolute;
+  top: -24px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  animation-name: mv-confetti-fall;
+  animation-timing-function: cubic-bezier(0.22, 0.75, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+.mv-confetti-emoji {
+  position: absolute;
+  top: -32px;
+  font-size: 22px;
+  animation-name: mv-confetti-fall;
+  animation-timing-function: cubic-bezier(0.22, 0.75, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes mv-confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(var(--mv-rot, 240deg));
+    opacity: 0;
+  }
+}
+/* === HYDRATION V3 POLISH END === */
