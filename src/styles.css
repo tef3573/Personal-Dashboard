@@ -792,3 +792,29 @@ section.mv-hydration-card.mv-hydration-card {
   color: var(--muted, rgba(246, 234, 224, 0.72)) !important;
 }
 /* === HYDRATION HEADER TYPOGRAPHY MATCH END === */
+
+/* === MATCH HYDRATION CONTROLS TO + ADD SIDE & STYLE === */
+.mv-hydration-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mv-hydration-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.mv-hydration-card .mv-glass-btn {
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+}
+
+.mv-hydration-card .mv-glass-btn--primary {
+  background: var(--grass, #626420) !important;
+  border-color: var(--grass, #626420) !important;
+  color: var(--white-sand, #f6eae0) !important;
+}
