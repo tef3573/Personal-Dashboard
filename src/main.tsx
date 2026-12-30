@@ -1125,6 +1125,7 @@ function App() {
               </div>
               {dateStrip}
               <div className="dashboard-grid">
+                <div className="stack-col">
                 <section className="panel" style={{ borderTopColor: '#701939' }}>
                   <div className="section-head">
                     <div>
@@ -1146,21 +1147,7 @@ function App() {
                   {dayTasks.length ? dayTasks.map(taskRow) : <p className="empty">Nothing scheduled for this day.</p>}
                   {taskForm}
                 </section>
-                <div className="stack-col">
-                  <section className="panel" style={{ borderTopColor: '#626420' }}>
-                    <div className="section-head">
-                      <div>
-                        <div className="eyebrow">RITUALS</div>
-                        <h2>Daily habits</h2>
-                        <WineGlassHydration targetGlasses={3} ozPerGlass={24} />
-                      </div>
-                      <button className="text-btn" onClick={() => navigate('habits')}>
-                        View all <ArrowUpRight size={14} />
-                      </button>
-                    </div>
-                    {habitRows}
-                  </section>
-                  <section className="panel capacity" style={{ borderTopColor: '#847530' }}>
+                <section className="panel capacity" style={{ borderTopColor: '#847530' }}>
                     <div className="eyebrow">CHECK IN WITH YOURSELF</div>
                     <h2>What's your capacity?</h2>
                     <div className="choice-grid">
@@ -1186,6 +1173,21 @@ function App() {
                     <button className="text-btn" onClick={() => navigate('journal')}>
                       Open my journal <ArrowUpRight size={14} />
                     </button>
+                  </section>
+                </div>
+                <div className="stack-col">
+                  <WineGlassHydration targetGlasses={3} ozPerGlass={24} />
+                  <section className="panel" style={{ borderTopColor: '#626420' }}>
+                    <div className="section-head">
+                      <div>
+                        <div className="eyebrow">RITUALS</div>
+                        <h2>Daily habits</h2>
+</div>
+                      <button className="text-btn" onClick={() => navigate('habits')}>
+                        View all <ArrowUpRight size={14} />
+                      </button>
+                    </div>
+                    {habitRows}
                   </section>
                 </div>
               </div>
