@@ -1,5 +1,6 @@
 import { AppleHealthImport } from './health/AppleHealthImport';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
+import { FinancialHeadquartersPage } from './finance/FinancialHeadquartersPage';
 import { WorkoutTracker } from './health/WorkoutTracker';
 import { SleepRecoveryTracker } from './health/SleepRecoveryTracker';
 import { MedicalAppointmentTracker } from './health/MedicalAppointmentTracker';
@@ -328,6 +329,7 @@ const nav = [
   { id: 'goals', label: '12 Week Year', icon: Target },
   { id: 'habits', label: 'Habits & Wellness', icon: CircleCheck },
   { id: 'health', label: 'Health Center', icon: HeartPulse },
+  { id: 'finance', label: 'Finance', icon: Wallet },
   { id: 'journal', label: 'Inner World', icon: BookOpen },
   { id: 'quests', label: 'Side Quest Club', icon: Compass },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
@@ -2034,6 +2036,7 @@ function App() {
                   </button>
                 </div>
               </div>
+              {page === 'finance' && <FinancialHeadquartersPage />}
               <PhysicalWellnessDashboard
                 db={supabase ?? undefined}
                 userId={session?.user.id}
