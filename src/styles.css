@@ -419,3 +419,53 @@ footer span { margin: 0 5px; color: var(--olive); }
   justify-self: center;
   display: block;
 }
+
+/* === WINE.PNG MASKED LIQUID === */
+.mv-wine-glass-png-wrap {
+  position: relative;
+  width: 100%;
+  height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mv-wine-glass-water-mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.mv-wine-glass-water-fill {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -12%;
+  background: linear-gradient(
+    180deg,
+    rgba(107, 122, 90, 0.85) 0%,
+    rgba(78, 96, 66, 0.96) 100%
+  );
+  transition: top 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.mv-wine-wave-svg {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  width: 100%;
+  height: 28px;
+  display: block;
+}
+
+.mv-wine-glass-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: invert(1) sepia(0.22) saturate(0.8) hue-rotate(300deg) brightness(0.95);
+  mix-blend-mode: screen;
+  opacity: 0.92;
+}
