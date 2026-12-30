@@ -32,8 +32,7 @@ import {
   Moon,
   Trash2,
   LogOut,
-  RefreshCw, HeartPulse
-} from 'lucide-react';
+  RefreshCw, HeartPulse, Wallet } from 'lucide-react';
 import { supabase } from './supabase/supabase';
 import './styles.css';
 
@@ -2036,7 +2035,6 @@ function App() {
                   </button>
                 </div>
               </div>
-              {page === 'finance' && <FinancialHeadquartersPage />}
               <PhysicalWellnessDashboard
                 db={supabase ?? undefined}
                 userId={session?.user.id}
@@ -2051,6 +2049,9 @@ function App() {
                     label: `${g.title} · ${t.text}`,
                   }))
                 )}
+              {page === 'finance' && (
+                <FinancialHeadquartersPage />
+              )}
                 onSyncTacticCount={(tacticId, weekKey, delta) =>
                   setData((d) => ({
                     ...d,
