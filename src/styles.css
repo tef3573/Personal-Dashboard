@@ -490,10 +490,8 @@ footer span { margin: 0 5px; color: var(--olive); }
 }
 
 .mv-hydration-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--mv-champagne-brass, #D4B475);
+  color: #8f9679 !important;
+  font-weight: 700 !important;
 }
 
 .mv-hydration-title {
@@ -605,6 +603,7 @@ footer span { margin: 0 5px; color: var(--olive); }
 
 .mv-hydration-eyebrow {
   color: #8f9679 !important;
+  font-weight: 700 !important;
 }
 
 .mv-hydration-bonus {

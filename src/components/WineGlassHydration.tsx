@@ -227,14 +227,13 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
 }) => {
   const clamped = Math.max(0, Math.min(1, fill));
   // Bowl interior in viewBox "0 0 316 460": top rim ~ 44, bottom of bowl ~ 274
-  const bowlBottom = 274;
-  const bowlTop = 44;
+  const bowlBottom = 280;
+  const bowlTop = 50;
   const levelY =
     clamped === 0 ? bowlBottom + 28 : bowlBottom - clamped * (bowlBottom - bowlTop);
 
   // Inner bowl clip path so water fills ONLY the bowl and never the stem/base
-  const bowlClipD =
-    "M 66 44 L 250 44 C 254 132, 232 232, 158 274 C 84 232, 62 132, 66 44 Z";
+  const bowlClipD = "M 104 46 L 212 46 C 234 106, 236 185, 206 238 C 188 268, 170 278, 158 282 C 146 278, 128 268, 110 238 C 80 185, 82 106, 104 46 Z";
 
   return (
     <button
@@ -330,8 +329,7 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
                 <ellipse
                   cx="158"
                   cy="4"
-                  rx="102"
-                  ry="8"
+                  rx={Math.max(36, 44 + clamped * 44)} ry="6"
                   fill="none"
                   stroke="#e9f8ff"
                   strokeWidth="2.4"
@@ -352,20 +350,20 @@ const TracedWineGlass: React.FC<TracedWineGlassProps> = ({
 
           {/* Glass wall curvature & specular streak over the water */}
           <rect
-            x="55"
-            y="40"
-            width="206"
-            height="245"
+            x="76"
+            y="44"
+            width="164"
+            height="244"
             fill={`url(#glass-refraction-${id})`}
             pointerEvents="none"
           />
           <path
-            d="M 88 64 C 80 120, 84 185, 108 232"
+            d="M 114 66 C 98 118, 98 182, 122 228"
             fill="none"
             stroke="#ffffff"
-            strokeWidth="5"
+            strokeWidth="4"
             strokeLinecap="round"
-            strokeOpacity="0.22"
+            strokeOpacity="0.24"
             pointerEvents="none"
           />
 
