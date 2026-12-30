@@ -2038,7 +2038,35 @@ function App() {
                 userId={session?.user.id}
                 onBack={() => navigate('habits')}
               />
-              <WorkoutTracker />
+              <WorkoutTracker
+                activeWeekKey={wk}
+                tacticOptions={activeGoals.flatMap((g) =>
+                  g.tactics.map((t) => ({
+                    id: t.id,
+                    goalId: g.id,
+                    label: `${g.title} · ${t.text}`,
+                  }))
+                )}
+                onSyncTacticCount={(tacticId, weekKey, delta) =>
+                  setData((d) => ({
+                    ...d,
+                    goals: d.goals.map((g) => ({
+                      ...g,
+                      tactics: g.tactics.map((t) =>
+                        t.id === tacticId
+                          ? {
+                              ...t,
+                              logs: {
+                                ...t.logs,
+                                [weekKey]: Math.max(0, (t.logs[weekKey] || 0) + delta),
+                              },
+                            }
+                          : t
+                      ),
+                    })),
+                  }))
+                }
+              />
               <SleepRecoveryTracker db={supabase ?? undefined} userId={session?.user.id} />
               <MedicalAppointmentTracker />
               <div

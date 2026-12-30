@@ -1,4 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import {
+  readWorkoutTacticLinks,
+  writeWorkoutTacticLinks,
+  type WorkoutTacticLink,
+} from './workoutTacticLinks';
 
 export interface WorkoutSession {
   id: string;
@@ -24,7 +29,23 @@ function loadSessions(): WorkoutSession[] {
   }
 }
 
-export function WorkoutTracker() {
+export interface TacticOption {
+  id: string;
+  goalId: string;
+  label: string;
+}
+
+export interface WorkoutTrackerProps {
+  tacticOptions?: TacticOption[];
+  activeWeekKey?: string;
+  onSyncTacticCount?: (tacticId: string, weekKey: string, delta: 1 | -1) => void;
+}
+
+export function WorkoutTracker({
+  tacticOptions = [],
+  activeWeekKey = '',
+  onSyncTacticCount,
+}: WorkoutTrackerProps) {
   const [sessions, setSessions] = useState<WorkoutSession[]>(loadSessions);
   const [exercise, setExercise] = useState('');
   const [sets, setSets] = useState('3');
@@ -34,6 +55,7 @@ export function WorkoutTracker() {
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState('');
   const [filterExercise, setFilterExercise] = useState<string>('ALL');
+  const [linksByWorkoutId, setLinksByWorkoutId] = useState<Record<string, WorkoutTacticLink>>(() => readWorkoutTacticLinks());
 
   useEffect(() => {
     try {
