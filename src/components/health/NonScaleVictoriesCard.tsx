@@ -46,19 +46,21 @@ export function NonScaleVictoriesCard() {
         onClick={() => setIsOpen(true)}
         style={{
           width: '100%',
-          minHeight: '148px',
+          height: '100%',
+          minHeight: '154px',
           borderRadius: '18px',
-          border: '1px solid rgba(229, 193, 88, 0.28)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
           background:
-            'linear-gradient(135deg, #4b0c22 0%, #2e0715 58%, #1d040d 100%)',
+            'linear-gradient(135deg, #561129 0%, #360919 56%, #220510 100%)',
           padding: '26px 28px',
           textAlign: 'left',
           color: '#f7efe6',
           cursor: 'pointer',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.28)',
+          boxShadow: '0 8px 22px rgba(24, 4, 11, 0.22)',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
+          justifyContent: 'flex-start',
+          boxSizing: 'border-box',
         }}
       >
         <div
@@ -67,14 +69,14 @@ export function NonScaleVictoriesCard() {
             fontWeight: 600,
             letterSpacing: '0.18em',
             textTransform: 'uppercase',
-            color: '#d9a7b8',
+            color: '#e5a9bc',
           }}
         >
           Non-Scale Victories · #72
         </div>
         <div
           style={{
-            marginTop: '8px',
+            marginTop: '10px',
             fontFamily: 'Georgia, "Times New Roman", serif',
             fontSize: '26px',
             fontWeight: 500,
