@@ -1147,8 +1147,7 @@ function App() {
                   {dayTasks.length ? dayTasks.map(taskRow) : <p className="empty">Nothing scheduled for this day.</p>}
                   {taskForm}
                 </section>
-                <div className="dashboard-grid" style={{ alignItems: "stretch" }}>
-<section className="panel capacity" style={{ borderTopColor: '#847530' }}>
+                <section className="panel capacity" style={{ borderTopColor: '#847530' }}>
                     <div className="eyebrow">CHECK IN WITH YOURSELF</div>
                     <h2>What's your capacity?</h2>
                     <div className="choice-grid">
@@ -1175,6 +1174,9 @@ function App() {
                       Open my journal <ArrowUpRight size={14} />
                     </button>
                   </section>
+                </div>
+                <div className="stack-col">
+                  <WineGlassHydration targetGlasses={3} ozPerGlass={24} />
 <section className="panel" style={{ borderTopColor: '#626420' }}>
                     <div className="section-head">
                       <div>
@@ -1187,10 +1189,6 @@ function App() {
                     </div>
                     {habitRows}
                   </section>
-</div>
-                </div>
-                <div className="stack-col">
-                  <WineGlassHydration targetGlasses={3} ozPerGlass={24} />
                 </div>
               </div>
               <section className="panel" style={{ marginTop: 20, borderTopColor: '#626420' }}>
