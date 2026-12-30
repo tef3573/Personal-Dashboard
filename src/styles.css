@@ -404,3 +404,18 @@ footer span { margin: 0 5px; color: var(--olive); }
   border-radius: inherit;
   display: block;
 }
+
+.mv-banner-art {
+  width: 100%;
+  max-width: 340px;
+  height: 220px;
+  max-height: 220px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 14px;
+  background: #8f9679;
+  opacity: 0.92;
+  align-self: center;
+  justify-self: center;
+  display: block;
+}
