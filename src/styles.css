@@ -685,3 +685,25 @@ footer span { margin: 0 5px; color: var(--olive); }
   80% { opacity: 0.45; }
   100% { transform: translateY(-130px) scale(1.1); opacity: 0; }
 }
+
+/* === RITUALS CARD TOP BREATHING ROOM (BOTTOM-ALIGNED) === */
+.dashboard-grid > .stack-col > .panel:last-child {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: 28px;
+}
+
+.dashboard-grid > .stack-col > .panel:last-child .section-head {
+  margin-bottom: 18px;
+}
+
+.dashboard-grid > .stack-col > .panel:last-child .habit-row,
+.dashboard-grid > .stack-col > .panel:last-child .row {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.mv-hydration-card {
+  margin-bottom: 4px;
+}
