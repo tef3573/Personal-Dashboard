@@ -6,6 +6,7 @@ import { IncomeExpenseTracker } from './IncomeExpenseTracker';
 import { IncomePlansTracker } from './IncomePlansTracker';
 import { MonthlyBudgetTracker } from './MonthlyBudgetTracker';
 import { NetWorthDashboard } from './NetWorthDashboard';
+import { PlaidConnectBar } from './PlaidConnectBar';
 import { QuarterlyReviewsTracker } from './QuarterlyReviewsTracker';
 import { SavingsGoalsTracker } from './SavingsGoalsTracker';
 
@@ -21,14 +22,16 @@ type FinanceTab =
 
 export const FinancialHeadquartersPage: React.FC = () => {
   const [tab, setTab] = useState<FinanceTab>('overview');
+  const [syncNonce, setSyncNonce] = useState(0);
 
   return (
-    <div className="mv-page">
+    <div className="mv-page" key={syncNonce}>
       <header className="mv-page-header">
         <div>
           <h1>Financial Headquarters</h1>
           <p className="mv-muted">Cash flow, budgets, debt, goals, investments, and reviews.</p>
         </div>
+        <PlaidConnectBar onSynced={() => setSyncNonce((n) => n + 1)} />
         <nav className="mv-row" aria-label="Finance sections">
           <button type="button" onClick={() => setTab('overview')} aria-pressed={tab === 'overview'}>
             Overview
