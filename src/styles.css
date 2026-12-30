@@ -761,3 +761,34 @@ section.mv-hydration-card.mv-hydration-card {
   border-color: rgba(143, 150, 121, 0.48) !important;
 }
 /* === HYDRATION MATTE OVERRIDE END === */
+
+
+/* === HYDRATION HEADER TYPOGRAPHY MATCH START === */
+.mv-hydration-card .mv-hydration-eyebrow {
+  font-family: var(--sans, var(--font-sans, inherit)) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: var(--grass, #8f9679) !important;
+  line-height: 1.2 !important;
+  margin-bottom: 4px !important;
+}
+
+.mv-hydration-card .mv-hydration-title {
+  font-family: var(--serif, var(--font-serif, Georgia, serif)) !important;
+  font-size: clamp(22px, 2vw, 28px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.15 !important;
+  color: var(--ink, var(--white-sand, #f6eae0)) !important;
+}
+
+.mv-hydration-card .mv-hydration-sub {
+  font-family: var(--sans, var(--font-sans, inherit)) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  color: var(--muted, rgba(246, 234, 224, 0.72)) !important;
+}
+/* === HYDRATION HEADER TYPOGRAPHY MATCH END === */
