@@ -730,3 +730,34 @@ footer span { margin: 0 5px; color: var(--olive); }
 .mv-wine-glass-svg {
   filter: none;
 }
+
+
+/* === HYDRATION MATTE OVERRIDE START === */
+.dashboard-grid .mv-hydration-card,
+section.mv-hydration-card.mv-hydration-card {
+  background: var(--paper) !important;
+  background-image: none !important;
+  border: 1px solid rgba(246, 234, 224, 0.14) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.mv-hydration-card::before,
+.mv-hydration-card::after {
+  display: none !important;
+  content: none !important;
+}
+
+.mv-hydration-card .mv-glass-btn {
+  background: rgba(246, 234, 224, 0.05) !important;
+  border-color: rgba(246, 234, 224, 0.22) !important;
+  box-shadow: none !important;
+}
+
+.mv-hydration-card .mv-glass-btn--primary {
+  background: rgba(143, 150, 121, 0.18) !important;
+  border-color: rgba(143, 150, 121, 0.48) !important;
+}
+/* === HYDRATION MATTE OVERRIDE END === */
