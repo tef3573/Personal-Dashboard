@@ -111,7 +111,7 @@ begin
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from public, anon, authenticated', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
-    execute format('drop policy if exists owner_only on public.%I; create policy owner_only on public.%I for all to authenticated
+    execute format('drop policy if exists owner_only on public.%1$I; create policy owner_only on public.%1$I for all to authenticated
       using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id)', t);
   end loop;
 end $$;
