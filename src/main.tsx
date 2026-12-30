@@ -1004,7 +1004,7 @@ function App() {
     <div className="app">
       <aside className={`sidebar ${mobile ? 'open' : ''}`}>
         <div className="brand">
-          <div className="monogram">MV</div>
+          <div className="monogram"><img src="/pinterest/art6.jpeg" alt="Master Vision" className="mv-brand-mark" /></div>
           <div>
             <div className="brand-title">Master Vision</div>
             <div className="brand-sub">Personal operating system</div>
@@ -1091,7 +1091,7 @@ function App() {
                   <p>Discipline without deprivation. Ambition without self-neglect.</p>
                 </div>
                 <div className="hero-pattern" aria-hidden="true">
-                  <span>MV</span>
+                  <img src="/pinterest/art6.jpeg" alt="Master Vision" className="mv-brand-mark" />
                 </div>
               </div>
               <div className="stat-grid">
