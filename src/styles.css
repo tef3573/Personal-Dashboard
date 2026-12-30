@@ -768,11 +768,11 @@ section.mv-hydration-card.mv-hydration-card {
   font-family: var(--sans, var(--font-sans, inherit)) !important;
   font-size: 10px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.14em !important;
+  letter-spacing: 2px !important;
   text-transform: uppercase !important;
-  color: var(--grass, #8f9679) !important;
-  line-height: 1.2 !important;
-  margin-bottom: 4px !important;
+  color: var(--olive) !important;
+  line-height: 1.4 !important;
+  margin-bottom: 8px !important;
 }
 
 .mv-hydration-card .mv-hydration-title {
