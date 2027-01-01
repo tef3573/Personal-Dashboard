@@ -1191,11 +1191,11 @@ function App() {
                   </section>
                 </div>
               </div>
-              <section className="panel" style={{ marginTop: 20, borderTopColor: '#626420' }}>
+              <section className="panel" style={{ marginTop: 20, borderTopColor: 'var(--dark-wine)' }}>
                 <div className="section-head">
                   <div>
                     <div className="eyebrow">
-                      READ / WRITE SYNC · {filteredNotionItems.length} SHOWN
+                      Notion Task · {filteredNotionItems.length} SHOWN
                     </div>
                     <h2>Synced from Notion</h2>
                   </div>
@@ -1233,7 +1233,6 @@ function App() {
                       [
                         ['2027+', '2027+'],
                         ['2027', '2027 Only'],
-                        ['nodate', 'No Date'],
                         ['all', 'All Years'],
                       ] as const
                     ).map(([id, label]) => (
