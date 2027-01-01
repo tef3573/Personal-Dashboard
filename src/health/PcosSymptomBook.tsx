@@ -132,7 +132,7 @@ export function PcosSymptomBook() {
         <div
           className="pcos-book-spread"
           style={{
-            backgroundColor: '#FDDCBF',
+            backgroundColor: 'var(--health-surface, #FDDCBF)',
             border: '1px solid rgba(92, 29, 51, 0.28)',
             borderRadius: '14px',
             padding: '20px',
@@ -184,7 +184,7 @@ export function PcosSymptomBook() {
             <form
               onSubmit={handleSave}
               style={{
-                backgroundColor: '#FFF3E6',
+                backgroundColor: 'var(--health-inset, #FFF3E6)',
                 border: '1px solid rgba(92, 29, 51, 0.16)',
                 borderRadius: '10px',
                 padding: '16px',
@@ -203,7 +203,7 @@ export function PcosSymptomBook() {
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  style={{ backgroundColor: '#FDDCBF', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '7px 10px', fontSize: '13px' }}
+                  style={{ backgroundColor: 'var(--health-surface, #FDDCBF)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '7px 10px', fontSize: '13px' }}
                 />
               </label>
 
@@ -214,7 +214,7 @@ export function PcosSymptomBook() {
                   placeholder="Cycle day, flow, ovulation signs, energy..."
                   value={cycleNotes}
                   onChange={(e) => setCycleNotes(e.target.value)}
-                  style={{ backgroundColor: '#FDDCBF', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
+                  style={{ backgroundColor: 'var(--health-surface, #FDDCBF)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
                 />
               </label>
 
@@ -225,7 +225,7 @@ export function PcosSymptomBook() {
                   placeholder="Bloating, cramps, fatigue, acne, cravings..."
                   value={symptoms}
                   onChange={(e) => setSymptoms(e.target.value)}
-                  style={{ backgroundColor: '#FDDCBF', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
+                  style={{ backgroundColor: 'var(--health-surface, #FDDCBF)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
                 />
               </label>
 
@@ -236,7 +236,7 @@ export function PcosSymptomBook() {
                   placeholder="Meals, caffeine, stress, late night..."
                   value={triggers}
                   onChange={(e) => setTriggers(e.target.value)}
-                  style={{ backgroundColor: '#FDDCBF', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
+                  style={{ backgroundColor: 'var(--health-surface, #FDDCBF)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', resize: 'vertical' }}
                 />
               </label>
 
@@ -260,7 +260,7 @@ export function PcosSymptomBook() {
             {/* Right Page: Saved Pages */}
             <div
               style={{
-                backgroundColor: '#FFF3E6',
+                backgroundColor: 'var(--health-inset, #FFF3E6)',
                 border: '1px solid rgba(92, 29, 51, 0.16)',
                 borderRadius: '10px',
                 padding: '16px',

@@ -87,7 +87,7 @@ export function PhysicalWellnessDashboard({
     <section
       aria-label="Physical Wellness Dashboard"
       style={{
-        backgroundColor: '#f6f1e7',
+        backgroundColor: 'var(--health-surface, #f6f1e7)',
         border: '1px solid rgba(92, 29, 51, 0.22)',
         borderLeft: '4px solid #5c1d33',
         borderRadius: '14px',
@@ -145,7 +145,7 @@ export function PhysicalWellnessDashboard({
             <div
               key={key}
               style={{
-                backgroundColor: '#fbf8f3',
+                backgroundColor: 'var(--health-inset, #fbf8f3)',
                 border: '1px solid rgba(92, 29, 51, 0.14)',
                 borderRadius: '10px',
                 padding: '14px 16px',
@@ -165,7 +165,7 @@ export function PhysicalWellnessDashboard({
 
       <div
         style={{
-          backgroundColor: '#fbf8f3',
+          backgroundColor: 'var(--health-inset, #fbf8f3)',
           border: '1px solid rgba(92, 29, 51, 0.14)',
           borderRadius: '10px',
           padding: '16px',

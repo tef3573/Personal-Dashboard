@@ -154,7 +154,7 @@ export function FoodNutritionDiary() {
     <section
       aria-label="Food Diary and MyFitnessPal Import"
       style={{
-        backgroundColor: '#FDDCBF',
+        backgroundColor: 'var(--health-surface, #FDDCBF)',
         border: '1px solid rgba(92, 29, 51, 0.22)',
         borderLeft: '4px solid #701939',
         borderRadius: '14px',
@@ -173,7 +173,7 @@ export function FoodNutritionDiary() {
         </div>
         <label
           style={{
-            backgroundColor: '#FFF3E6',
+            backgroundColor: 'var(--health-inset, #FFF3E6)',
             border: '1px solid rgba(92, 29, 51, 0.28)',
             borderRadius: '8px',
             padding: '7px 12px',
@@ -201,15 +201,15 @@ export function FoodNutritionDiary() {
           marginBottom: '14px',
         }}
       >
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
-        <select value={meal} onChange={(e) => setMeal(e.target.value)} style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
+        <select value={meal} onChange={(e) => setMeal(e.target.value)} style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}>
           <option>Breakfast</option>
           <option>Lunch</option>
           <option>Dinner</option>
           <option>Snacks</option>
         </select>
-        <input type="text" placeholder="Food / meal" value={food} onChange={(e) => setFood(e.target.value)} required style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
-        <input type="number" placeholder="Calories (kcal)" value={calories} onChange={(e) => setCalories(e.target.value)} required style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
+        <input type="text" placeholder="Food / meal" value={food} onChange={(e) => setFood(e.target.value)} required style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
+        <input type="number" placeholder="Calories (kcal)" value={calories} onChange={(e) => setCalories(e.target.value)} required style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
         <button type="submit" style={{ backgroundColor: '#701939', color: '#FFF3E6', border: 'none', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
           + Add Food
         </button>
@@ -218,7 +218,7 @@ export function FoodNutritionDiary() {
       {totalsByDay.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
           {totalsByDay.map(([d, kcal]) => (
-            <span key={d} style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.14)', borderRadius: '999px', padding: '4px 10px', fontSize: '12px' }}>
+            <span key={d} style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.14)', borderRadius: '999px', padding: '4px 10px', fontSize: '12px' }}>
               <strong>{d}</strong>: {kcal.toLocaleString()} kcal
             </span>
           ))}

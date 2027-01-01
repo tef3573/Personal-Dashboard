@@ -157,7 +157,7 @@ export function WorkoutTracker({
     <section
       aria-label="Workout and Strength Progression"
       style={{
-        backgroundColor: '#FDDCBF',
+        backgroundColor: 'var(--health-surface, #FDDCBF)',
         border: '1px solid rgba(92, 29, 51, 0.22)',
         borderLeft: '4px solid #701939',
         borderRadius: '14px',
@@ -209,7 +209,7 @@ export function WorkoutTracker({
             value={filterExercise}
             onChange={(e) => setFilterExercise(e.target.value)}
             style={{
-              backgroundColor: '#FFF3E6',
+              backgroundColor: 'var(--health-inset, #FFF3E6)',
               border: '1px solid rgba(92, 29, 51, 0.25)',
               borderRadius: '8px',
               padding: '6px 10px',
@@ -243,7 +243,7 @@ export function WorkoutTracker({
             value={date}
             onChange={(e) => setDate(e.target.value)}
             style={{
-              backgroundColor: '#FFF3E6',
+              backgroundColor: 'var(--health-inset, #FFF3E6)',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -261,7 +261,7 @@ export function WorkoutTracker({
             onChange={(e) => setExercise(e.target.value)}
             required
             style={{
-              backgroundColor: '#FFF3E6',
+              backgroundColor: 'var(--health-inset, #FFF3E6)',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -278,7 +278,7 @@ export function WorkoutTracker({
             value={sets}
             onChange={(e) => setSets(e.target.value)}
             style={{
-              backgroundColor: '#FFF3E6',
+              backgroundColor: 'var(--health-inset, #FFF3E6)',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -295,7 +295,7 @@ export function WorkoutTracker({
             value={reps}
             onChange={(e) => setReps(e.target.value)}
             style={{
-              backgroundColor: '#FFF3E6',
+              backgroundColor: 'var(--health-inset, #FFF3E6)',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -314,7 +314,7 @@ export function WorkoutTracker({
             onChange={(e) => setWeight(e.target.value)}
             required
             style={{
-              backgroundColor: '#FFF3E6',
+              backgroundColor: 'var(--health-inset, #FFF3E6)',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',
@@ -329,7 +329,7 @@ export function WorkoutTracker({
             value={unit}
             onChange={(e) => setUnit(e.target.value as 'lb' | 'kg')}
             style={{
-              backgroundColor: '#FFF3E6',
+              backgroundColor: 'var(--health-inset, #FFF3E6)',
               border: '1px solid rgba(92, 29, 51, 0.2)',
               borderRadius: '8px',
               padding: '8px 10px',

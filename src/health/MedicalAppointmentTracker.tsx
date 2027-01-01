@@ -85,7 +85,7 @@ export function MedicalAppointmentTracker() {
     <section
       aria-label="Medical Appointment Tracker"
       style={{
-        backgroundColor: '#FDDCBF',
+        backgroundColor: 'var(--health-surface, #FDDCBF)',
         border: '1px solid rgba(92, 29, 51, 0.22)',
         borderLeft: '4px solid #701939',
         borderRadius: '14px',
@@ -153,7 +153,7 @@ export function MedicalAppointmentTracker() {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
@@ -162,7 +162,7 @@ export function MedicalAppointmentTracker() {
             type="time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
@@ -173,7 +173,7 @@ export function MedicalAppointmentTracker() {
             value={provider}
             onChange={(e) => setProvider(e.target.value)}
             required
-            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
@@ -183,7 +183,7 @@ export function MedicalAppointmentTracker() {
             placeholder="Endocrinology, Lab..."
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
-            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#5D4E17' }}>
@@ -191,7 +191,7 @@ export function MedicalAppointmentTracker() {
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value as MedicalAppointment['kind'])}
-            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           >
             <option value="Visit">Visit</option>
             <option value="Labs">Labs</option>
@@ -206,7 +206,7 @@ export function MedicalAppointmentTracker() {
             placeholder="Fasting labs, questions..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            style={{ backgroundColor: '#FFF3E6', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
+            style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}
           />
         </label>
         <button
@@ -241,7 +241,7 @@ export function MedicalAppointmentTracker() {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 gap: '10px',
-                backgroundColor: '#FFF3E6',
+                backgroundColor: 'var(--health-inset, #FFF3E6)',
                 border: '1px solid rgba(92, 29, 51, 0.14)',
                 borderRadius: '10px',
                 padding: '10px 14px',

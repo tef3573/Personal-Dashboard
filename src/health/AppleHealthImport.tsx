@@ -49,7 +49,7 @@ export function AppleHealthImport({ db, userId }: Props) {
     <section
       aria-label="Apple Health Import"
       style={{
-        backgroundColor: '#f6f1e7',
+        backgroundColor: 'var(--health-surface, #f6f1e7)',
         border: '1px solid rgba(92, 29, 51, 0.22)',
         borderLeft: '4px solid #5c1d33',
         borderRadius: '12px',

@@ -35,6 +35,7 @@ import {
 import { WineGlassHydration } from "./components/WineGlassHydration";
 import { supabase } from './supabase/supabase';
 import './styles.css';
+import './porcelain.css';
 
 type Task = { id: string; text: string; date: string; done: boolean; priority: boolean; time: string };
 type Habit = { id: string; text: string; area: string; days: string[] };
@@ -2105,7 +2106,7 @@ function App() {
                   <label className="field">
                     Appearance
                     <select value={data.theme} onChange={(e) => setData((d) => ({ ...d, theme: e.target.value }))}>
-                      <option value="light">Parchment editorial</option>
+                      <option value="light">Porcelain &amp; Cabernet</option>
                       <option value="dark">Wine noir</option>
                     </select>
                   </label>
