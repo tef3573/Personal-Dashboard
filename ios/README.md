@@ -1,5 +1,7 @@
 # Master Vision for iPhone · #58–60
 
+For the separate, opt-in automatic upload feature, see [Apple Health sync](SYNC.md). The local preview and XML instructions below describe manual use only.
+
 This SwiftUI companion targets iOS 17 and later. It reads steps, active energy and walking/running distance for one local calendar day. Connect Apple Health requests read access only. Refresh repeats the query. A dash means no readable data. It does not identify a denied permission.
 
 ## Health authorization
@@ -28,7 +30,7 @@ Export includes source, activity type, start, end and active duration. Active en
 
 ## Transfer
 
-Save this day as XML opens the system file picker. The file holds individual readings, timestamps, offsets and producer names in plain text. Select On My iPhone for local storage. Cloud or shared destinations can disclose these readings. Delete unwanted exports through Files. The app has no network client, background delivery, account login or persistent activity cache.
+Save this day as XML opens the system file picker. The file holds individual readings, timestamps, offsets and producer names in plain text. Select On My iPhone for local storage. Cloud or shared destinations can disclose these readings. Delete unwanted exports through Files. The manual XML preview does not require cloud sign-in.
 
 In the #57 dashboard build, open Habits & Wellness and select the XML. Check the local preview before choosing an upload. Saving requires the #56 and #60 database migrations and a signed-in account. Original samples can overlap across devices. HealthKit totals and sums of exported samples can differ. Dates use the phone's current time zone and sample start date. No routes, heart rate or sleep data are requested.
 

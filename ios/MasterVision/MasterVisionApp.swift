@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 @main
 struct MasterVisionApp: App {
+    @UIApplicationDelegateAdaptor(SyncDelegate.self) var syncDelegate
     var body: some Scene { WindowGroup { ActivityView() } }
 }
 
@@ -48,6 +49,7 @@ struct ActivityView: View {
                     .padding(22).foregroundStyle(.white).background(wine, in: RoundedRectangle(cornerRadius: 22))
 
                     if reader.available {
+                        CloudSyncView()
                         DatePicker("Activity date", selection: $day, in: ...Date(), displayedComponents: .date)
                             .onChange(of: day) { _, _ in
                                 totals = [:]
@@ -81,13 +83,13 @@ struct ActivityView: View {
                                 }
                             }
                             Text("A dash means no readable samples for this date.").font(.footnote)
-                            Button("Disconnect this session") {
+                            Button("Clear activity preview") {
                                 access.reset()
                                 clearReadings()
                             }
                         }
                         DisclosureGroup("Manage Health permissions") {
-                            Text("In Health, tap your profile picture, then Apps under Privacy. Select Master Vision to change access. Disconnecting clears this screen but does not revoke permissions or delete files.")
+                            Text("In Health, tap your profile picture, then Apps under Privacy. Select Master Vision to change access. Clearing this preview leaves automatic sync running. Stop it separately under Automatic Apple Health sync.")
                                 .font(.footnote).padding(.top, 6)
                         }
                         if busy { ProgressView() }

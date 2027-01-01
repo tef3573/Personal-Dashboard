@@ -2009,7 +2009,7 @@ function App() {
                 ← Back to Health Center
               </button>
               {header('HEALTH CENTER · SUBPAGE', 'Food & Nutrition', 'Recipe diary, meal planning, and nutrition logs.')}
-              <FoodNutritionDiary />
+              <FoodNutritionDiary key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "16px", alignItems: "stretch" }}>
                 <PcosSymptomBook />
                 <NonScaleVictoriesCard />
@@ -2037,7 +2037,7 @@ function App() {
                   </button>
                 </div>
               </div>
-              <PhysicalWellnessDashboard
+              <PhysicalWellnessDashboard key={session?.user.id}
                 db={supabase ?? undefined}
                 userId={session?.user.id}
                 onBack={() => navigate('habits')}
@@ -2072,7 +2072,7 @@ function App() {
                   }))
                 }
               />
-              <SleepRecoveryTracker db={supabase ?? undefined} userId={session?.user.id} />
+              <SleepRecoveryTracker key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
               <MedicalAppointmentTracker />
               <div
                 style={{

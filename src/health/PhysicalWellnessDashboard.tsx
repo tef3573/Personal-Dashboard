@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { formatProvenanceBadge } from './provenance';
 import { convertStandardUnit } from './units';
@@ -31,39 +31,42 @@ export function PhysicalWellnessDashboard({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [latestByLabel, setLatest] = useState(new Map<string, HealthEventRow>());
+  const [lastUpload, setLastUpload] = useState('');
   useEffect(() => {
     if (!db || !userId) return;
-    let active = true;
+    let active = true, pending = false;
     setLoading(true);
-    setError(null);
-
-    db.from('health_events')
-      .select('id,label,kind,amount,unit,local_day,alternate_sources,health_sources(display_name,source_key)')
-      .eq('user_id', userId)
-      .order('local_day', { ascending: false })
-      .limit(120)
-      .then(({ data, error: err }) => {
-        if (!active) return;
-        if (err) {
-          setError('Could not load health events.');
-        } else {
-          setEvents((data as HealthEventRow[]) ?? []);
-        }
-        setLoading(false);
-      });
-
-    return () => {
-      active = false;
+    const refresh = async () => {
+      if (pending || document.hidden) return;
+      pending = true;
+      const query = () => db.from('health_events')
+        .select('id,label,kind,amount,unit,local_day,health_sources(display_name,source_key)')
+        .eq('user_id', userId).order('starts_at', { ascending: false });
+      const [recent, batches, ...metrics] = await Promise.all([
+        query().limit(25),
+        db.from('health_imports').select('finished_at').eq('user_id',userId)
+          .eq('channel','healthkit').eq('status','complete').order('finished_at',{ascending:false}).limit(1),
+        ...['body_mass','body_fat','bmi','lean_body_mass'].map(label=>query().eq('label',label).limit(1))
+      ]);
+      pending = false;
+      if (!active) return;
+      setLoading(false);
+      setError([recent,batches,...metrics].some(r=>r.error) ? 'Could not refresh all health readings.' : null);
+      setEvents((recent.data ?? []) as HealthEventRow[]);
+      setLatest(new Map(metrics.flatMap(result=>(result.data ?? []) as HealthEventRow[]).map(row=>[row.label,row])));
+      const stamp = batches.data?.[0]?.finished_at;
+      setLastUpload(stamp ? new Date(stamp).toLocaleString() : '');
     };
-  }, [db, userId]);
-
-  const latestByLabel = useMemo(() => {
-    const map = new Map<string, HealthEventRow>();
-    for (const ev of events) {
-      if (!map.has(ev.label)) map.set(ev.label, ev);
-    }
-    return map;
-  }, [events]);
+    void refresh();
+    const timer = window.setInterval(refresh,60000);
+    document.addEventListener('visibilitychange',refresh);
+    return () => {
+      active=false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange',refresh);
+    };
+  }, [db,userId]);
 
   const formatMetric = (ev: HealthEventRow | undefined) => {
     if (!ev || ev.amount === null) return '—';
@@ -77,10 +80,10 @@ export function PhysicalWellnessDashboard({
   };
 
   const kpis = [
-    { key: 'BodyMass', title: 'Body Mass' },
-    { key: 'BodyFatPercentage', title: 'Body Fat' },
-    { key: 'BodyMassIndex', title: 'BMI' },
-    { key: 'LeanBodyMass', title: 'Lean Mass' },
+    { key: 'body_mass', title: 'Body Mass' },
+    { key: 'body_fat', title: 'Body Fat' },
+    { key: 'bmi', title: 'BMI' },
+    { key: 'lean_body_mass', title: 'Lean Mass' },
   ];
 
   return (
@@ -172,13 +175,14 @@ export function PhysicalWellnessDashboard({
         }}
       >
         <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>
-          Recent Consolidated Events
+          Recent health readings
         </div>
+        {lastUpload && <p>Last Apple Health upload · {lastUpload}</p>}
         {loading && <div style={{ fontSize: '13px', color: '#57534e' }}>Loading health events…</div>}
         {error && <div style={{ fontSize: '13px', color: '#5c1d33' }}>{error}</div>}
         {!loading && !error && events.length === 0 && (
           <div style={{ fontSize: '13px', color: '#57534e' }}>
-            No synced health events yet. Import an Apple Health XML export on Habits &amp; Wellness to populate this view.
+            No readings yet. Enable automatic sync in the Master Vision iPhone app.
           </div>
         )}
         {!loading && events.length > 0 && (

@@ -9,14 +9,15 @@ export interface ManualSleepEntry {
   notes?: string;
 }
 
-interface HealthEventRow {
-  id?: string;
-  metric_type?: string | null;
-  kind?: string | null;
-  amount?: number | null;
-  unit?: string | null;
-  starts_at?: string | null;
-  source_name?: string | null;
+interface SessionRow {
+  id: string;
+  label: string;
+  starts_at: string;
+  ends_at: string;
+  duration_seconds: number | null;
+  energy_kcal: number | null;
+  distance_m: number | null;
+  health_sources: {display_name: string} | null;
 }
 
 interface Props {
@@ -44,11 +45,13 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
   const [quality, setQuality] = useState('4');
   const [notes, setNotes] = useState('');
   const [syncedMetrics, setSyncedMetrics] = useState<{
-    sleepCount: number;
+    asleep?: string;
     latestHrv?: string;
     latestRhr?: string;
     latestResp?: string;
-  }>({ sleepCount: 0 });
+  }>({});
+  const [workouts, setWorkouts] = useState<SessionRow[]>([]);
+  const [syncError, setSyncError] = useState(false);
 
   useEffect(() => {
     try {
@@ -61,40 +64,39 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
   useEffect(() => {
     if (!db || !userId) return;
     let active = true;
-    (async () => {
-      const { data, error } = await db
-        .from('health_events')
-        .select('id, metric_type, kind, amount, unit, starts_at')
-        .eq('user_id', userId)
-        .order('starts_at', { ascending: false })
-        .limit(250);
-      if (!active || error || !Array.isArray(data)) return;
-
-      const rows = data as HealthEventRow[];
-      const sleepRows = rows.filter(
-        (r) =>
-          r.kind === 'sleep' ||
-          String(r.metric_type ?? '').toLowerCase().includes('sleep')
-      );
-      const hrvRow = rows.find((r) =>
-        r.metric_type === 'hrv_sdnn' || String(r.metric_type ?? '').toLowerCase().includes('hrv')
-      );
-      const rhrRow = rows.find((r) =>
-        r.metric_type === 'resting_heart_rate' || String(r.metric_type ?? '').toLowerCase().includes('resting_heart')
-      );
-      const respRow = rows.find((r) =>
-        String(r.metric_type ?? '').toLowerCase().includes('respiratoryrate')
-      );
-
+    let pending = false;
+    const refresh = async () => {
+      if (pending || document.hidden) return;
+      pending = true;
+      const latest = async (label: string) => db.from('health_events')
+        .select('amount,unit').eq('user_id',userId).eq('label',label)
+        .order('starts_at',{ascending:false}).limit(1).maybeSingle();
+      const [sleep, sessions, hrv, resting, breathing] = await Promise.all([
+        db.rpc('healthkit_sleep_seconds'),
+        db.from('health_events').select('id,label,starts_at,ends_at,duration_seconds,energy_kcal,distance_m,health_sources(display_name)')
+          .eq('user_id',userId).eq('kind','workout').like('record_key','hk:%')
+          .order('starts_at',{ascending:false}).limit(10),
+        latest('hrv_sdnn'),latest('resting_heart_rate'),latest('respiratory_rate')
+      ]);
+      pending = false;
+      if (!active) return;
+      setSyncError([sleep,sessions,hrv,resting,breathing].some(result=>result.error));
+      setWorkouts((sessions.data ?? []) as unknown as SessionRow[]);
+      const format = (row: {amount:number;unit:string}|null) =>
+        row?.amount != null ? row.amount.toLocaleString(undefined,{maximumFractionDigits:1})+' '+row.unit : undefined;
+      const minutes = Math.round(Number(sleep.data)/60);
       setSyncedMetrics({
-        sleepCount: sleepRows.length,
-        latestHrv: hrvRow?.amount != null ? `${hrvRow.amount} ${hrvRow.unit ?? 'ms'}` : undefined,
-        latestRhr: rhrRow?.amount != null ? `${rhrRow.amount} ${rhrRow.unit ?? 'bpm'}` : undefined,
-        latestResp: respRow?.amount != null ? `${respRow.amount} ${respRow.unit ?? 'br/min'}` : undefined,
+        asleep: sleep.data == null ? undefined : Math.floor(minutes/60)+'h '+minutes%60+'m',
+        latestHrv:format(hrv.data),latestRhr:format(resting.data),latestResp:format(breathing.data)
       });
-    })();
+    };
+    void refresh();
+    const timer = window.setInterval(refresh,60000);
+    document.addEventListener('visibilitychange',refresh);
     return () => {
       active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange',refresh);
     };
   }, [db, userId]);
 
@@ -172,7 +174,7 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
           </h2>
         </div>
         <div style={{ fontSize: '12px', color: '#5D4E17' }}>
-          Export ready: <strong>26.3k sleep</strong> · <strong>5.3k HRV</strong> · <strong>1.7k RHR</strong>
+          Apple Health · Recovery
         </div>
       </div>
 
@@ -186,9 +188,10 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
       >
         {[
           { label: 'Avg Manual Sleep', value: avgHours ? `${avgHours} hr` : '—', sub: `${entries.length} check-ins` },
-          { label: 'Synced Sleep Rows', value: syncedMetrics.sleepCount ? String(syncedMetrics.sleepCount) : '—', sub: 'Apple Health / DB' },
+          { label: 'Time asleep', value: syncedMetrics.asleep ?? '—', sub: 'Last 24 hours' },
           { label: 'Latest HRV', value: syncedMetrics.latestHrv ?? '—', sub: 'Autonomic recovery' },
-          { label: 'Latest Resting HR', value: syncedMetrics.latestRhr ?? syncedMetrics.latestResp ?? '—', sub: 'Baseline readiness' },
+          { label: 'Latest Resting HR', value: syncedMetrics.latestRhr ?? '—', sub: 'Apple Health' },
+          { label: 'Respiratory rate', value: syncedMetrics.latestResp ?? '—', sub: 'Latest reading' },
         ].map((kpi) => (
           <div
             key={kpi.label}
@@ -210,6 +213,21 @@ export function SleepRecoveryTracker({ db, userId }: Props) {
         ))}
       </div>
 
+      {syncError && <p role="status">Some Apple Health readings could not be refreshed.</p>}
+      {userId && <div style={{color:'#442035',margin:'18px 0'}}>
+        <h3>Recent Apple Health workouts</h3>
+        {!workouts.length && !syncError && <p>No synced workouts yet.</p>}
+        {workouts.map(w=>{
+          const seconds = w.duration_seconds ?? (Date.parse(w.ends_at)-Date.parse(w.starts_at))/1000;
+          return <p key={w.id} style={{padding:'8px 0',borderBottom:'1px solid #dacacc'}}>
+            <strong>{w.label.replace(/([a-z])([A-Z])/g,'$1 $2')}</strong> · {new Date(w.starts_at).toLocaleString()}
+            {' · '}{Math.round(seconds/60)} min{w.duration_seconds == null ? ' elapsed' : ''}
+            {w.energy_kcal != null && ' · '+Math.round(w.energy_kcal)+' kcal'}
+            {w.distance_m != null && ' · '+(w.distance_m/1000).toFixed(2)+' km'}
+            {' · '}{w.health_sources?.display_name ?? 'Apple Health'}
+          </p>
+        })}
+      </div>}
       <form
         onSubmit={handleAdd}
         style={{

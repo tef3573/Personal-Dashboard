@@ -9,7 +9,9 @@
 /* Begin PBXBuildFile section */
 		1FDC7AF91D8E0BA70EF2144F /* HealthReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D02C56A5C65D796AAC88DB7C /* HealthReader.swift */; };
 		3A167A04100E0E5C8761BA74 /* HealthAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9709658B369BA87FA840CE /* HealthAccess.swift */; };
+		8134C0565EF37288493F9989 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED832FE8620DCB583B77AA28 /* CloudSync.swift */; };
 		A1E66ADABC80EED474632C87 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 396C0C68B492AAEE2DCFDB1B /* HealthKit.framework */; };
+		A38AB66B0A665344BE84BDE7 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 8322A118ABB8EA2703290B40 /* Supabase */; };
 		CE476219550F34FF4C206851 /* HealthExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0D520AD1A6DA8F8B38CB64 /* HealthExport.swift */; };
 		E36B2D0E2BD92D7897C24132 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF9EE5A09FCE6F40CD9A4EE1 /* Foundation.framework */; };
 		E8A31FF79663E9111116ABCF /* MasterVisionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C7637C085D10E79A40FB1F4 /* MasterVisionApp.swift */; };
@@ -23,6 +25,7 @@
 		70D1CBE667F3F144401E267F /* MasterVision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MasterVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA0D520AD1A6DA8F8B38CB64 /* HealthExport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthExport.swift; sourceTree = "<group>"; };
 		D02C56A5C65D796AAC88DB7C /* HealthReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthReader.swift; sourceTree = "<group>"; };
+		ED832FE8620DCB583B77AA28 /* CloudSync.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		FF9EE5A09FCE6F40CD9A4EE1 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -33,6 +36,7 @@
 			files = (
 				E36B2D0E2BD92D7897C24132 /* Foundation.framework in Frameworks */,
 				A1E66ADABC80EED474632C87 /* HealthKit.framework in Frameworks */,
+				A38AB66B0A665344BE84BDE7 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -63,6 +67,7 @@
 				3C7637C085D10E79A40FB1F4 /* MasterVisionApp.swift */,
 				4B64EB6309DEF119FE578E4D /* MasterVision.entitlements */,
 				5C9709658B369BA87FA840CE /* HealthAccess.swift */,
+				ED832FE8620DCB583B77AA28 /* CloudSync.swift */,
 			);
 			name = MasterVision;
 			path = MasterVision;
@@ -102,6 +107,9 @@
 			dependencies = (
 			);
 			name = MasterVision;
+			packageProductDependencies = (
+				8322A118ABB8EA2703290B40 /* Supabase */,
+			);
 			productName = MasterVision;
 			productReference = 70D1CBE667F3F144401E267F /* MasterVision.app */;
 			productType = "com.apple.product-type.application";
@@ -134,6 +142,9 @@
 			);
 			mainGroup = D161D1C7B99BC52FD7825DEC;
 			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				DE16A0445B7DD274B6EA6B67 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			productRefGroup = 53337368A41E1700246457AC /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -162,6 +173,7 @@
 				1FDC7AF91D8E0BA70EF2144F /* HealthReader.swift in Sources */,
 				E8A31FF79663E9111116ABCF /* MasterVisionApp.swift in Sources */,
 				3A167A04100E0E5C8761BA74 /* HealthAccess.swift in Sources */,
+				8134C0565EF37288493F9989 /* CloudSync.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -179,7 +191,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Master Vision";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Show selected workouts, steps, active energy and walking or running distance, and let you export selected activity as XML.";
+				INFOPLIST_FILE = MasterVision/Info.plist;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Show activity and workouts, export XML, and optionally sync selected sleep, recovery metrics, workouts, nutrition, body measurements and activity to your private Master Vision account.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -258,7 +271,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Master Vision";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Show selected workouts, steps, active energy and walking or running distance, and let you export selected activity as XML.";
+				INFOPLIST_FILE = MasterVision/Info.plist;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Show activity and workouts, export XML, and optionally sync selected sleep, recovery metrics, workouts, nutrition, body measurements and activity to your private Master Vision account.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -356,6 +370,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		DE16A0445B7DD274B6EA6B67 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.56.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8322A118ABB8EA2703290B40 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE16A0445B7DD274B6EA6B67 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1E3DE7AABB377ABCF9B5976D /* Project object */;
 }

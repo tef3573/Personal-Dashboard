@@ -102,14 +102,14 @@ extension HealthReader {
                 ? item.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie()) : nil
             let distance = scope.contains(.distance)
                 ? item.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(for: .meter()) : nil
-            return WorkoutSummary(activity: activityName(item.workoutActivityType),
+            return WorkoutSummary(activity: Self.activityName(item.workoutActivityType),
                                   source: item.sourceRevision.source.name,
                                   start: item.startDate, end: item.endDate, seconds: item.duration,
                                   kcal: energy, meters: distance)
         }
     }
 
-    private func activityName(_ type: HKWorkoutActivityType) -> String {
+    static func activityName(_ type: HKWorkoutActivityType) -> String {
         switch type {
         case .walking: return "Walking"
         case .running: return "Running"

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>MasterVisionPublishableKey</key><string>$(MV_SUPABASE_PUBLISHABLE_KEY)</string>
+</dict></plist>

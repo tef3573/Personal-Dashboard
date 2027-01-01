@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import React, { useEffect, useMemo, useState } from 'react';
 
 export interface FoodLogEntry {
@@ -88,10 +89,31 @@ function parseMfpCsv(text: string): FoodLogEntry[] {
   return parsed;
 }
 
-export function FoodNutritionDiary() {
+type Summary = {producer:string; kcal:number|null; protein:number|null; carbs:number|null; fat:number|null};
+export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:string}) {
+  const [summaries,setSummaries] = useState<Summary[]>([]);
+  const [syncError,setSyncError] = useState(false);
   const [entries, setEntries] = useState<FoodLogEntry[]>(loadEntries);
   const [status, setStatus] = useState<string>('');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10); });
+  useEffect(()=>{
+    setSummaries([]);
+    if (!db || !userId) return;
+    let active=true;
+    const refresh=async()=>{
+      if(document.hidden) return;
+      const {data,error}=await db.rpc('healthkit_food',{day_key:date});
+      if(active) {
+        setSyncError(!!error);
+        setSummaries(data ?? []);
+      }
+    };
+    void refresh();
+    const timer=window.setInterval(refresh,60000);
+    document.addEventListener('visibilitychange',refresh);
+    return ()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',refresh)};
+  },[date,db,userId]);
+
   const [meal, setMeal] = useState('Lunch');
   const [food, setFood] = useState('');
   const [calories, setCalories] = useState('');
@@ -192,6 +214,13 @@ export function FoodNutritionDiary() {
         <p style={{ margin: '0 0 12px', fontSize: '12px', color: '#701939', fontWeight: 600 }}>{status}</p>
       )}
 
+      {userId && <div style={{marginBottom:16,color:'#542036'}}>
+        <strong>Apple Health · {date}</strong>
+        {syncError ? <p>Could not load Apple Health nutrition.</p> : summaries.length===0 ?
+          <p>No synced nutrition for this date.</p> : summaries.map((row,i)=>
+          <p key={i}>{row.producer} · {row.kcal?.toFixed(0) ?? '—'} kcal · Protein {row.protein?.toFixed(1) ?? '—'} g · Carbs {row.carbs?.toFixed(1) ?? '—'} g · Fat {row.fat?.toFixed(1) ?? '—'} g</p>)}
+        <small>Shown separately from diary entries to avoid counting the same meals twice.</small>
+      </div>}
       <form
         onSubmit={handleAdd}
         style={{
