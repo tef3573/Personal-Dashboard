@@ -825,3 +825,9 @@ section.mv-hydration-card.mv-hydration-card {
   border-top: 3px solid var(--dark-wine) !important;
   border-radius: 0 !important;
 }
+
+/* === NOTION CARD BERRY TOP ACCENT BAND === */
+.panel.mv-notion-card,
+section.mv-notion-card {
+  border-top: 3px solid var(--dark-wine) !important;
+}

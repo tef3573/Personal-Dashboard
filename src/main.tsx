@@ -1,4 +1,3 @@
-import { AppleHealthImport } from './health/AppleHealthImport';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
 import { FinancialHeadquartersPage } from './finance/FinancialHeadquartersPage';
 import { WorkoutTracker } from './health/WorkoutTracker';
@@ -1507,8 +1506,7 @@ function App() {
           {page === 'habits' && (
             <>
               {header('PHYSICAL & EMOTIONAL WELLNESS', 'The rituals', 'Consistency, not perfection.')}
-              <AppleHealthImport key={session?.user.id} userId={session?.user.id} />
-              <section className="panel" style={{ borderTopColor: '#626420' }}>
+<section className="panel" style={{ borderTopColor: '#626420' }}>
                 <div className="section-head">
                   <h2>Weekly habit rhythm</h2>
                   <span className="muted">
@@ -2096,8 +2094,7 @@ function App() {
 
           {page === 'settings' && (
             <>
-              <AppleHealthImport key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
-              {header('PREFERENCES & DATA', 'Make it yours', 'Your workspace, your rules.')}
+{header('PREFERENCES & DATA', 'Make it yours', 'Your workspace, your rules.')}
               <div className="settings-grid">
                 <section className="panel" style={{ borderTopColor: '#626420' }}>
                   <h2>Personal preferences</h2>
