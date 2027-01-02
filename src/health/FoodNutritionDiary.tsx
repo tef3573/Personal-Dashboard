@@ -194,6 +194,95 @@ function NutrientBreakdown({sources}: {sources: Awaited<ReturnType<typeof readNu
   </details>;
 }
 
+const fromMfp = (row: Summary) => /^my\s*fitness\s*pal$/i.test(row.producer.trim());
+
+function weekEnding(date: string) {
+  return Array.from({length: 7}, (_, i) => {
+    const day = new Date(date + 'T00:00:00Z');
+    day.setUTCDate(day.getUTCDate() + i - 6);
+    return day.toISOString().slice(0, 10);
+  });
+}
+
+const trendMetrics = { calories: 'Calories', ...macros };
+type TrendMetric = keyof typeof trendMetrics;
+
+function TrendChart({days, rows, metric, title}: {
+  days: string[]; rows: (Nutrition & {date: string})[]; metric: TrendMetric; title: string;
+}) {
+  const totals = days.map(day => {
+    const values = rows.filter(row => row.date === day).map(row => row[metric]);
+    if (!values.length || values.some(v => v == null)) return null;
+    return values.reduce<number>((sum, v) => sum + (v ?? 0), 0);
+  });
+  const known = totals.filter((v): v is number => v !== null);
+  const peak = Math.max(1, ...known);
+  const format = metric === 'calories' ? calorieFormat : gramFormat;
+  const unit = metric === 'calories' ? 'Cal' : 'g';
+  return <div style={{marginBlock: 16}}>
+    <strong>{title}</strong>
+    {!known.length ? <p>No complete daily totals for this metric.</p> : <>
+      <p>Average {format.format(known.reduce((a,b) => a+b, 0) / known.length)} {unit} · {known.length} of 7 days</p>
+      {days.map((day,i) => {
+        const value = totals[i];
+        return <div key={day} style={{display:'grid',gridTemplateColumns:'46px 1fr 88px',gap:8,alignItems:'center',fontSize:13,paddingBlock:4,fontVariantNumeric:'tabular-nums'}}>
+          <time dateTime={day}>{day.slice(5).replace('-', '/')}</time>
+          <div aria-hidden="true" style={{background:'rgba(164,115,104,.2)',borderRadius:6}}>
+            <div style={{width:((value ?? 0)/peak*100)+'%',height:9,borderRadius:6,background:'var(--progress-fill)'}} />
+          </div>
+          <span style={{textAlign:'right'}}>{value == null ? '—' : format.format(value)+' '+unit}</span>
+        </div>;
+      })}
+    </>}
+  </div>;
+}
+
+function WeeklyTrends({date, entries, db, userId}: {
+  date:string; entries:FoodLogEntry[]; db?:SupabaseClient; userId?:string;
+}) {
+  const days = useMemo(() => weekEnding(date), [date]);
+  const [metric,setMetric] = useState<TrendMetric>('calories');
+  const [meal,setMeal] = useState('');
+  const [cloud,setCloud] = useState<(Nutrition & {date:string})[] | null>();
+  const local = entries.filter(row => days.includes(row.date));
+  const meals = [...new Set(local.map(row => row.meal))].sort();
+  useEffect(() => {
+    if (!db || !userId) return;
+    let active = true;
+    async function load(client: SupabaseClient) {
+      try {
+        const rows = await Promise.all(days.map(async day => {
+          const {data,error} = await client.rpc('healthkit_food',{day_key:day});
+          if (error) throw error;
+          const matches = ((data ?? []) as Summary[]).filter(fromMfp);
+          if (matches.length !== 1) return [];
+          const {kcal,protein,carbs,fat} = matches[0];
+          return [{date:day, calories:kcal, proteinG:protein, carbsG:carbs, fatG:fat}];
+        }));
+        if (active) setCloud(rows.flat());
+      } catch {
+        if (active) setCloud(null);
+      }
+    }
+    void load(db);
+    return () => { active = false; };
+  }, [days, db, userId]);
+  return <>
+    <p>{days[0]} – {date}</p>
+    <label>Metric <select value={metric} onChange={e => setMetric(e.target.value as TrendMetric)}>
+      {Object.entries(trendMetrics).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+    </select></label>
+    {db && userId && (cloud === undefined ? <p>Loading MyFitnessPal…</p> : cloud === null ?
+      <p>Could not load synced trends. Close and reopen to retry.</p> :
+      <TrendChart title="MyFitnessPal via Apple Health" days={days} rows={cloud} metric={metric} />)}
+    <label>Diary meal <select value={meal} onChange={e => setMeal(e.target.value)}>
+      <option value="">All meals</option>{meals.map(name => <option key={name}>{name}</option>)}
+    </select></label>
+    <TrendChart title="Diary · Manual & CSV" days={days} rows={local.filter(row => !meal || row.meal === meal)} metric={metric} />
+    <small>Each chart uses its own scale. Averages exclude missing or incomplete days and days with multiple MyFitnessPal sources in the synced chart. Reopen to refresh synced totals.</small>
+  </>;
+}
+
 export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:string;date:string}) {
   const [nutrients, setNutrients] = useState<{
     userId: string; date: string; sources: Awaited<ReturnType<typeof readNutrients>> | null;
@@ -203,7 +292,7 @@ export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:
   }>();
   const current = snapshot && snapshot.date === date && snapshot.userId === userId ? snapshot : undefined;
   const synced = current?.rows ?? [];
-  const fromMfp = (row: Summary) => /^my\s*fitness\s*pal$/i.test(row.producer.trim());
+  const [showTrends, setShowTrends] = useState(false);
   const mfp = synced.filter(fromMfp);
   const otherSources = synced.filter(row => !fromMfp(row));
   const [entries, setEntries] = useState<FoodLogEntry[]>(loadEntries);
@@ -372,6 +461,10 @@ export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:
         <strong>Diary · Manual &amp; CSV · <time dateTime={date}>{date}</time></strong>
         <DailyTotals rows={dayEntries} />
       </div>
+      {date && <details className="food-nutrients" onToggle={e => setShowTrends(e.currentTarget.open)}>
+        <summary>Meal &amp; nutrition trends · 7 days</summary>
+        {showTrends && <WeeklyTrends key={date} date={date} entries={entries} db={db} userId={userId} />}
+      </details>}
       <form
         onSubmit={handleAdd}
         style={{
