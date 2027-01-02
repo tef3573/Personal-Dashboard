@@ -73,7 +73,6 @@ type Data = {
   cycleStart: string;
   workoutRules?: Record<number, WorkoutRule>;
 }
-  { id: 'fitness', label: 'Fitness Routine' },;
 
 const KEY = 'master-vision-os-v1';
 const uid = () => crypto.randomUUID?.() ?? Math.random().toString(36).slice(2);
@@ -340,6 +339,7 @@ const nav = [
   { id: 'goals', label: '12 Week Year', icon: Target },
   { id: 'habits', label: 'Habits & Wellness', icon: CircleCheck },
   { id: 'health', label: 'Health Center', icon: HeartPulse },
+  { id: 'fitness', label: 'Fitness Routine', icon: HeartPulse },
   { id: 'finance', label: 'Finance', icon: Wallet },
   { id: 'journal', label: 'Inner World', icon: BookOpen },
   { id: 'quests', label: 'Side Quest Club', icon: Compass },
@@ -365,7 +365,7 @@ const emptyJournal: Journal = { mood: '', capacity: '', note: '' };
 function App() {
   const [prefillWorkout, setPrefillWorkout] = useState<{ exercise: string; sets: number; reps: number; weight: number; unit: 'lb' | 'kg' } | null>(null);
   const [data, setData] = useState<Data>(load);
-  const [page, setPage] = useState('today');
+  const [page, setPage] = useState<string>('today');
   const [healthSubpage, setHealthSubpage] = useState<'center' | 'food'>('center');
   const [date, setDate] = useState(today);
   const [cycle, setCycle] = useState(1);
@@ -2176,7 +2176,10 @@ function App() {
                 }}
               >
                 {/* placeholder removed */}
-              
+              </div>
+            </>
+          )}
+
           {page === 'fitness' && (
             <FitnessRoutine
               onSendToWorkoutLog={(ex) => {
@@ -2185,8 +2188,6 @@ function App() {
               }}
               onGoToHealthCenter={() => navigate('health')}
             />
-          )}</div>
-            </>
           )}
 
           {page === 'finance' && (
