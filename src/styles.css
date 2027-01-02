@@ -778,9 +778,7 @@ section.mv-notion-card {
 
 /* === HEALTH CENTER: APPLE HEALTH SYNC STATUS CARD === */
 .mv-health-sync-card {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--dark-wine, var(--wine));
+  border-top: 3px solid var(--dark-wine);
   border-radius: 0;
   padding: 20px 23px;
   margin-bottom: 18px;
@@ -806,6 +804,7 @@ section.mv-notion-card {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
   flex-wrap: wrap;
 }
 
