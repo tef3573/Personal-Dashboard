@@ -139,10 +139,60 @@ export function PhysicalWellnessDashboard({
 
   if (readingsOnly) {
     return (
-      <div style={{ marginTop: '18px' }}>
+      <div
+        style={{
+          marginTop: '18px',
+          backgroundColor: 'var(--soft, var(--paper))',
+          border: '1px solid var(--line)',
+          borderRadius: 0,
+          padding: '16px',
+        }}
+      >
         <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>
           Recent health readings
         </div>
+        {events.length > 0 && (
+          <button type="button" className="btn" onClick={() => setShowRawTable((v) => !v)}>
+            {showRawTable ? 'Hide rows' : 'Show rows'}
+          </button>
+        )}
+        {lastUploadIso && <p>Last Apple Health upload · {new Date(lastUploadIso).toLocaleString()}</p>}
+        {loading && <div style={{ fontSize: '13px', color: 'var(--muted)' }}>Loading health events…</div>}
+        {error && <div style={{ fontSize: '13px', color: 'var(--wine, var(--accent))' }}>{error}</div>}
+        {!loading && !error && events.length === 0 && (
+          <div style={{ fontSize: '13px', color: 'var(--muted)' }}>
+            No readings yet. Enable automatic sync in the Master Vision iPhone app.
+          </div>
+        )}
+        {!loading && events.length > 0 && (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--line)' }}>
+                  <th style={{ padding: '8px 6px' }}>Day</th>
+                  <th style={{ padding: '8px 6px' }}>Metric</th>
+                  <th style={{ padding: '8px 6px' }}>Value</th>
+                  <th style={{ padding: '8px 6px' }}>Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {showRawTable && events.slice(0, 25).map((ev) => {
+                  const sourceLabel = ev.health_sources?.display_name ?? ev.health_sources?.source_key ?? 'Unattributed source';
+                  return (
+                    <tr key={ev.id} style={{ borderBottom: '1px solid var(--line)' }}>
+                      <td style={{ padding: '8px 6px', fontFamily: 'monospace' }}>{ev.local_day}</td>
+                      <td style={{ padding: '8px 6px' }}>{ev.label}</td>
+                      <td style={{ padding: '8px 6px' }}>{formatMetric(ev)}</td>
+                      <td style={{ padding: '8px 6px', color: 'var(--wine, var(--accent))' }}>
+                        {formatProvenanceBadge(sourceLabel, ev.alternate_sources)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     );
   }
@@ -237,58 +287,6 @@ export function PhysicalWellnessDashboard({
             </div>
           );
         })}
-      </div>
-
-      <div
-        style={{
-          backgroundColor: 'var(--soft, var(--paper))',
-          border: '1px solid var(--line)',
-          borderRadius: 0,
-          padding: '16px',
-        }}
-      >
-          {events.length > 0 && (
-            <button type="button" className="btn" onClick={() => setShowRawTable((v) => !v)}>
-              {showRawTable ? 'Hide rows' : 'Show rows'}
-            </button>
-          )}
-        {lastUploadIso && <p>Last Apple Health upload · {new Date(lastUploadIso).toLocaleString()}</p>}
-        {loading && <div style={{ fontSize: '13px', color: 'var(--muted)' }}>Loading health events…</div>}
-        {error && <div style={{ fontSize: '13px', color: 'var(--wine, var(--accent))' }}>{error}</div>}
-        {!loading && !error && events.length === 0 && (
-          <div style={{ fontSize: '13px', color: 'var(--muted)' }}>
-            No readings yet. Enable automatic sync in the Master Vision iPhone app.
-          </div>
-        )}
-        {!loading && events.length > 0 && (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-              <thead>
-                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--line)' }}>
-                  <th style={{ padding: '8px 6px' }}>Day</th>
-                  <th style={{ padding: '8px 6px' }}>Metric</th>
-                  <th style={{ padding: '8px 6px' }}>Value</th>
-                  <th style={{ padding: '8px 6px' }}>Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                {showRawTable && events.slice(0, 25).map((ev) => {
-                  const sourceLabel = ev.health_sources?.display_name ?? ev.health_sources?.source_key ?? 'Unattributed source';
-                  return (
-                    <tr key={ev.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                      <td style={{ padding: '8px 6px', fontFamily: 'monospace' }}>{ev.local_day}</td>
-                      <td style={{ padding: '8px 6px' }}>{ev.label}</td>
-                      <td style={{ padding: '8px 6px' }}>{formatMetric(ev)}</td>
-                      <td style={{ padding: '8px 6px', color: 'var(--wine, var(--accent))' }}>
-                        {formatProvenanceBadge(sourceLabel, ev.alternate_sources)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
       </div>
     </section>
   );
