@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 export type EnergyTier = 'full' | 'low' | 'quick';
+export type ExerciseVersionKey = 'gym' | 'home' | 'swap';
 
-export interface RoutineExercise {
-  id: string;
+export interface ExerciseVariant {
   name: string;
   sets: number;
   reps: number;
@@ -12,15 +12,24 @@ export interface RoutineExercise {
   muscleWikiUrl?: string;
 }
 
+export interface RoutineExercise {
+  id: string;
+  variants: Record<ExerciseVersionKey, ExerciseVariant>;
+}
+
 export interface DayRoutine {
   day: string;
   focus: string;
-  tiers: Record<EnergyTier, {
-    label: string;
-    duration: string;
-    exercises: RoutineExercise[];
-    notes?: string;
-  }>;
+  coreDay?: boolean;
+  tiers: Record<
+    EnergyTier,
+    {
+      label: string;
+      duration: string;
+      exercises: RoutineExercise[];
+      notes?: string;
+    }
+  >;
 }
 
 export interface FitnessGoals {
@@ -39,229 +48,274 @@ interface Props {
   onGoToHealthCenter?: () => void;
 }
 
-const STORAGE_KEY_GOALS = 'mv_fitness_goals_v1';
+const STORAGE_KEY_GOALS = 'mv_fitness_goals_v2';
 const STORAGE_KEY_TIER = 'mv_fitness_energy_tier_v1';
+const STORAGE_KEY_LOGGED_TODAY = 'mv_fitness_logged_today_v1';
+const WORKOUT_SESSIONS_KEY = 'mv_workout_sessions_v1';
 
 const DEFAULT_GOALS: FitnessGoals = {
-  shortTerm: 'Complete 4+ workouts/week for the next 12 weeks and stay consistent with daily movement.',
-  longTerm: 'Build sustainable strength, improve body composition, and maintain PCOS-friendly recovery.',
+  shortTerm: '2027 minimum: 3x workouts/week (gym or home with dumbbells, barbell & walking pad).',
+  longTerm: 'Reach goal weight: 120–130 lbs · Walk 10–12k steps a day.',
 };
 
 const MUSCLE_WIKI_HOME = 'https://musclewiki.com/?model=f';
 
+const mkEx = (
+  id: string,
+  gym: [string, number, number],
+  home?: [string, number, number],
+  swap?: [string, number, number]
+): RoutineExercise => {
+  const g = gym;
+  const h = home ?? g;
+  const s = swap ?? ['Walking Pad / Mobility', 1, 1];
+  return {
+    id,
+    variants: {
+      gym: { name: g[0], sets: g[1], reps: g[2], weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
+      home: { name: h[0], sets: h[1], reps: h[2], weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
+      swap: { name: s[0], sets: s[1], reps: s[2], weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
+    },
+  };
+};
+
 const WEEKLY_ROUTINE: DayRoutine[] = [
   {
-    day: 'Monday',
-    focus: 'Lower Body & Glutes',
+    day: 'Sunday',
+    focus: 'Active Rest: Walking',
     tiers: {
       full: {
-        label: 'Full Energy · Strength',
-        duration: '45–55 min',
-        exercises: [
-          { id: 'mon-f-1', name: 'Goblet Squat', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'mon-f-2', name: 'Romanian Deadlift', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'mon-f-3', name: 'Hip Thrust', sets: 3, reps: 12, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
+        label: 'Full Energy · Walking Pad',
+        duration: '60 min',
+        exercises: [mkEx('sun-f-1', ['Walking Pad (60 min)', 1, 1], ['Walking Pad (60 min)', 1, 1], ['Gentle Stretch', 1, 1])],
       },
       low: {
-        label: 'Low Energy · Controlled',
-        duration: '25–30 min',
+        label: 'Low Energy · Easy Walk',
+        duration: '30 min',
+        exercises: [mkEx('sun-l-1', ['Walking Pad (30 min)', 1, 1], ['Walking Pad (30 min)', 1, 1], ['Hip Mobility', 1, 10])],
+      },
+      quick: {
+        label: 'Quick · Minimum Viable',
+        duration: '15 min',
+        exercises: [mkEx('sun-q-1', ['Walking Pad (15 min)', 1, 1], ['Walking Pad (15 min)', 1, 1], ['Deep Breathing', 1, 1])],
+      },
+    },
+  },
+  {
+    day: 'Monday',
+    focus: 'Strength: Lower Body (Push)',
+    coreDay: true,
+    tiers: {
+      full: {
+        label: 'Full Energy · Lower Push + Walk',
+        duration: '50–60 min',
         exercises: [
-          { id: 'mon-l-1', name: 'Bodyweight Squat', sets: 2, reps: 12, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'mon-l-2', name: 'Glute Bridge', sets: 3, reps: 12, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
+          mkEx('mon-f-1', ['Barbell Back Squat', 3, 10], ['Dumbbell Box Squats', 3, 10], ['Glute Bridge', 3, 12]),
+          mkEx('mon-f-2', ['Walking Lunges / Step-Ups', 3, 10], ['Dumbbell Step Up', 3, 10], ['Reverse Lunge (BW)', 2, 10]),
+          mkEx('mon-f-3', ['Leg Press / Squat', 3, 8], ['Bodyweight Squat', 3, 8], ['Wall Sit', 2, 1]),
+          mkEx('mon-f-4', ['Jump Squat', 3, 8], ['Jump Squat', 3, 8], ['Walking Pad (30 min)', 1, 1]),
+        ],
+        notes: 'Core 3×/week day. Toggle Gym / Home / Swap per move.',
+      },
+      low: {
+        label: 'Low Energy · 1 Round + Walk',
+        duration: '30–35 min',
+        exercises: [
+          mkEx('mon-l-1', ['Box Squat', 1, 10], ['Dumbbell Box Squats', 1, 10], ['Glute Bridge', 2, 10]),
+          mkEx('mon-l-2', ['Walking Pad (30 min)', 1, 1], ['Walking Pad (30 min)', 1, 1], ['Cat-Cow Stretch', 1, 10]),
         ],
       },
       quick: {
         label: 'Quick · Minimum Viable',
-        duration: '10–15 min',
-        exercises: [
-          { id: 'mon-q-1', name: 'Incline Walk / Mobility', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-        notes: 'Track as Outdoor/Indoor Walk on Apple Watch to keep your daily streak.',
+        duration: '15 min',
+        exercises: [mkEx('mon-q-1', ['Dumbbell Box Squats', 1, 10], ['Bodyweight Squat', 1, 8], ['Walking Pad (15 min)', 1, 1])],
       },
     },
   },
   {
     day: 'Tuesday',
-    focus: 'Upper Body Push',
+    focus: 'Cardio + Core',
     tiers: {
       full: {
-        label: 'Full Energy · Strength',
-        duration: '40–50 min',
+        label: 'Full Energy · Core + Walk',
+        duration: '45–60 min',
         exercises: [
-          { id: 'tue-f-1', name: 'Dumbbell Chest Press', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'tue-f-2', name: 'Overhead Shoulder Press', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'tue-f-3', name: 'Tricep Pushdown', sets: 3, reps: 12, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
+          mkEx('tue-f-1', ['Hanging Leg Raises', 3, 10], ['Laying Leg Raises', 3, 10], ['Dead Bug', 3, 10]),
+          mkEx('tue-f-2', ['Cable Crunch', 3, 10], ['Crunches', 3, 10], ['Plank', 3, 1]),
+          mkEx('tue-f-3', ['Dumbbell Overhead Marches', 3, 10], ['Dumbbell Overhead Marches', 3, 10], ['Bird Dog', 2, 10]),
+          mkEx('tue-f-4', ['Mountain Climber', 3, 10], ['Mountain Climber', 3, 10], ['Walking Pad (30 min)', 1, 1]),
         ],
       },
       low: {
-        label: 'Low Energy · Controlled',
-        duration: '20–30 min',
+        label: 'Low Energy · 1 Round + Walk',
+        duration: '30 min',
         exercises: [
-          { id: 'tue-l-1', name: 'Incline Push-Up', sets: 2, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'tue-l-2', name: 'Lateral Raise', sets: 2, reps: 12, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-      quick: {
-        label: 'Quick · Minimum Viable',
-        duration: '10 min',
-        exercises: [
-          { id: 'tue-q-1', name: 'Upper Body Stretch & Posture Flow', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-    },
-  },
-  {
-    day: 'Wednesday',
-    focus: 'Core & Active Recovery',
-    tiers: {
-      full: {
-        label: 'Full Energy · Core + Cardio',
-        duration: '35–45 min',
-        exercises: [
-          { id: 'wed-f-1', name: 'Dead Bug', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'wed-f-2', name: 'Plank', sets: 3, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-        notes: 'Pair with 20 min Zone 2 walk or cycle tracked on Apple Watch.',
-      },
-      low: {
-        label: 'Low Energy · Mobility',
-        duration: '20 min',
-        exercises: [
-          { id: 'wed-l-1', name: 'Cat-Cow & Hip Openers', sets: 2, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-      quick: {
-        label: 'Quick · Minimum Viable',
-        duration: '10 min',
-        exercises: [
-          { id: 'wed-q-1', name: 'Easy Walk', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-    },
-  },
-  {
-    day: 'Thursday',
-    focus: 'Upper Body Pull',
-    tiers: {
-      full: {
-        label: 'Full Energy · Strength',
-        duration: '40–50 min',
-        exercises: [
-          { id: 'thu-f-1', name: 'Lat Pulldown', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'thu-f-2', name: 'Seated Cable Row', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'thu-f-3', name: 'Bicep Curl', sets: 3, reps: 12, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-      low: {
-        label: 'Low Energy · Controlled',
-        duration: '20–30 min',
-        exercises: [
-          { id: 'thu-l-1', name: 'Band Pull-Apart', sets: 3, reps: 12, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'thu-l-2', name: 'Dumbbell Row', sets: 2, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-      quick: {
-        label: 'Quick · Minimum Viable',
-        duration: '10 min',
-        exercises: [
-          { id: 'thu-q-1', name: 'Thoracic Mobility Flow', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-    },
-  },
-  {
-    day: 'Friday',
-    focus: 'Full Body Conditioning',
-    tiers: {
-      full: {
-        label: 'Full Energy · Full Body',
-        duration: '45 min',
-        exercises: [
-          { id: 'fri-f-1', name: 'Reverse Lunge', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'fri-f-2', name: 'Dumbbell Romanian Deadlift', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'fri-f-3', name: 'Push-Up', sets: 3, reps: 8, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-      low: {
-        label: 'Low Energy · Light Circuit',
-        duration: '20–25 min',
-        exercises: [
-          { id: 'fri-l-1', name: 'Step-Up', sets: 2, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'fri-l-2', name: 'Wall Push-Up', sets: 2, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
+          mkEx('tue-l-1', ['Laying Leg Raises', 1, 10], ['Laying Leg Raises', 1, 10], ['Walking Pad (30 min)', 1, 1]),
         ],
       },
       quick: {
         label: 'Quick · Minimum Viable',
         duration: '10–15 min',
+        exercises: [mkEx('tue-q-1', ['Walking Pad (15 min)', 1, 1], ['Walking Pad (15 min)', 1, 1], ['Core Stretch', 1, 1])],
+      },
+    },
+  },
+  {
+    day: 'Wednesday',
+    focus: 'Strength: Lower Body (Pull)',
+    coreDay: true,
+    tiers: {
+      full: {
+        label: 'Full Energy · Lower Pull + Walk',
+        duration: '50–60 min',
         exercises: [
-          { id: 'fri-q-1', name: 'Brisk Walk', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
+          mkEx('wed-f-1', ['Romanian Deadlift', 3, 10], ['Dumbbell RDLs', 3, 10], ['Hip Thrust', 3, 10]),
+          mkEx('wed-f-2', ['Barbell Deadlift', 3, 10], ['Barbell Deadlift', 3, 10], ['Hamstring Walkout', 2, 8]),
+          mkEx('wed-f-3', ['Barbell Sumo Deadlift', 3, 8], ['Barbell Sumo Deadlift', 3, 8], ['Glute Bridge', 3, 12]),
+          mkEx('wed-f-4', ['Good Morning', 3, 8], ['Good Morning', 3, 8], ['Walking Pad (30 min)', 1, 1]),
         ],
+        notes: 'Core 3×/week day.',
+      },
+      low: {
+        label: 'Low Energy · Light Pull + Walk',
+        duration: '30–35 min',
+        exercises: [
+          mkEx('wed-l-1', ['Dumbbell RDLs', 1, 10], ['Dumbbell RDLs', 1, 10], ['Walking Pad (30 min)', 1, 1]),
+        ],
+      },
+      quick: {
+        label: 'Quick · Minimum Viable',
+        duration: '15 min',
+        exercises: [mkEx('wed-q-1', ['Dumbbell Clamshells', 1, 10], ['Dumbbell Clamshells', 1, 10], ['Walking Pad (15 min)', 1, 1])],
+      },
+    },
+  },
+  {
+    day: 'Thursday',
+    focus: 'Cardio + Upper Body',
+    tiers: {
+      full: {
+        label: 'Full Energy · Upper Body + Walk',
+        duration: '50–60 min',
+        exercises: [
+          mkEx('thu-f-1', ['Cable / DB Curl', 3, 8], ['Dumbbell Curl', 3, 8], ['Band Curl', 2, 12]),
+          mkEx('thu-f-2', ['Machine / DB Chest Press', 3, 8], ['Dumbbell Bench Press', 3, 8], ['Incline Push-Up', 2, 10]),
+          mkEx('thu-f-3', ['Dumbbell Front Raise', 3, 8], ['Dumbbell Front Raise', 3, 8], ['Lateral Raise', 2, 12]),
+          mkEx('thu-f-4', ['Incline Chest Fly', 3, 8], ['Dumbbell Incline Chest Fly', 3, 8], ['Walking Pad (45 min)', 1, 1]),
+        ],
+      },
+      low: {
+        label: 'Low Energy · 1 Round + Walk',
+        duration: '30–45 min',
+        exercises: [
+          mkEx('thu-l-1', ['Dumbbell Bench Press', 1, 8], ['Dumbbell Bench Press', 1, 8], ['Walking Pad (30 min)', 1, 1]),
+        ],
+      },
+      quick: {
+        label: 'Quick · Minimum Viable',
+        duration: '15 min',
+        exercises: [mkEx('thu-q-1', ['Walking Pad (15 min)', 1, 1], ['Walking Pad (15 min)', 1, 1], ['Shoulder Rolls', 1, 10])],
+      },
+    },
+  },
+  {
+    day: 'Friday',
+    focus: 'Strength: Lower Body (Mixed)',
+    coreDay: true,
+    tiers: {
+      full: {
+        label: 'Full Energy · Lower Mixed + Walk',
+        duration: '50–60 min',
+        exercises: [
+          mkEx('fri-f-1', ['Barbell Sumo Deadlift', 3, 10], ['Barbell Sumo Deadlift', 3, 10], ['Sumo Squat', 3, 10]),
+          mkEx('fri-f-2', ['Dumbbell RDLs', 3, 10], ['Dumbbell RDLs', 3, 10], ['Glute Bridge', 3, 12]),
+          mkEx('fri-f-3', ['Dumbbell Step Up', 3, 8], ['Dumbbell Step Up', 3, 8], ['Walking Pad (30 min)', 1, 1]),
+          mkEx('fri-f-4', ['Good Morning', 3, 8], ['Good Morning', 3, 8], ['Hip Openers', 2, 10]),
+        ],
+        notes: 'Core 3×/week day.',
+      },
+      low: {
+        label: 'Low Energy · 1 Round + Walk',
+        duration: '30 min',
+        exercises: [
+          mkEx('fri-l-1', ['Dumbbell RDLs', 1, 10], ['Dumbbell RDLs', 1, 10], ['Walking Pad (30 min)', 1, 1]),
+        ],
+      },
+      quick: {
+        label: 'Quick · Minimum Viable',
+        duration: '15 min',
+        exercises: [mkEx('fri-q-1', ['Dumbbell Clamshells', 1, 10], ['Dumbbell Clamshells', 1, 10], ['Walking Pad (10 min)', 1, 1])],
       },
     },
   },
   {
     day: 'Saturday',
-    focus: 'Glutes & Steady Cardio',
+    focus: 'Active Recovery: Cardio + Pilates',
     tiers: {
       full: {
-        label: 'Full Energy · Endurance + Glutes',
-        duration: '45 min',
+        label: 'Full Energy · Pilates + Walk',
+        duration: '45–60 min',
         exercises: [
-          { id: 'sat-f-1', name: 'Step-Up', sets: 3, reps: 10, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-          { id: 'sat-f-2', name: 'Glute Kickback', sets: 3, reps: 12, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
+          mkEx('sat-f-1', ['Toe Taps', 1, 10], ['Toe Taps', 1, 10], ['Pilates Flow', 1, 1]),
+          mkEx('sat-f-2', ['Walking Pad (45 min)', 1, 1], ['Walking Pad (45 min)', 1, 1], ['Walking Pad (30 min)', 1, 1]),
         ],
       },
       low: {
-        label: 'Low Energy · Zone 2 Walk',
-        duration: '25–30 min',
-        exercises: [
-          { id: 'sat-l-1', name: 'Outdoor / Treadmill Walk', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
+        label: 'Low Energy · Walking Pad',
+        duration: '30 min',
+        exercises: [mkEx('sat-l-1', ['Walking Pad (30 min)', 1, 1], ['Walking Pad (30 min)', 1, 1], ['Stretch', 1, 1])],
       },
       quick: {
         label: 'Quick · Minimum Viable',
-        duration: '10 min',
-        exercises: [
-          { id: 'sat-q-1', name: 'Full Body Stretch', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-    },
-  },
-  {
-    day: 'Sunday',
-    focus: 'Rest, Mobility & Prep',
-    tiers: {
-      full: {
-        label: 'Full Energy · Active Recovery',
-        duration: '30–40 min',
-        exercises: [
-          { id: 'sun-f-1', name: 'Long Walk or Yoga Flow', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-      low: {
-        label: 'Low Energy · Gentle Stretch',
-        duration: '15–20 min',
-        exercises: [
-          { id: 'sun-l-1', name: 'Hip & Spine Mobility', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
-      },
-      quick: {
-        label: 'Quick · Minimum Viable',
-        duration: '5–10 min',
-        exercises: [
-          { id: 'sun-q-1', name: 'Deep Breathing & Light Stretch', sets: 1, reps: 1, weight: 0, unit: 'lb', muscleWikiUrl: MUSCLE_WIKI_HOME },
-        ],
+        duration: '10–15 min',
+        exercises: [mkEx('sat-q-1', ['Toe Taps', 1, 10], ['Toe Taps', 1, 10], ['Walking Pad (10 min)', 1, 1])],
       },
     },
   },
 ];
 
+const VERSION_LABELS: Record<ExerciseVersionKey, string> = {
+  gym: 'Gym',
+  home: 'Home',
+  swap: 'Swap',
+};
+
 const TIER_META: Record<EnergyTier, { label: string; hint: string }> = {
-  full: { label: 'Full Energy', hint: 'Standard progressive overload' },
-  low: { label: 'Low Energy', hint: 'Lighter volume & recovery pace' },
+  full: { label: 'Full Energy', hint: 'Full sets + walking pad' },
+  low: { label: 'Low Energy', hint: '1 round / lighter volume + walk' },
   quick: { label: 'Quick (10–15 min)', hint: 'Minimum viable daily movement' },
 };
+
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function appendStrengthSession(entry: {
+  exercise: string;
+  sets: number;
+  reps: number;
+  weight: number;
+  unit: 'lb' | 'kg';
+}) {
+  try {
+    const raw = localStorage.getItem(WORKOUT_SESSIONS_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const next = Array.isArray(list) ? list : [];
+    next.unshift({
+      id: `fr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      date: todayIso(),
+      exercise: entry.exercise,
+      sets: entry.sets,
+      reps: entry.reps,
+      weight: entry.weight,
+      unit: entry.unit,
+      source: 'fitness-routine',
+    });
+    localStorage.setItem(WORKOUT_SESSIONS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter }: Props) {
   const [goals, setGoals] = useState<FitnessGoals>(() => {
@@ -282,6 +336,18 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
     }
   });
 
+  const [versionsByExercise, setVersionsByExercise] = useState<Record<string, ExerciseVersionKey>>({});
+  const [loggedKeys, setLoggedKeys] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_LOGGED_TODAY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed?.date === todayIso() && parsed?.items ? parsed.items : {};
+    } catch {
+      return {};
+    }
+  });
+
   const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
   const [selectedDay, setSelectedDay] = useState<string>(
     WEEKLY_ROUTINE.some((d) => d.day === todayName) ? todayName : 'Monday'
@@ -291,7 +357,7 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
     try {
       localStorage.setItem(STORAGE_KEY_GOALS, JSON.stringify(goals));
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [goals]);
 
@@ -299,18 +365,59 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
     try {
       localStorage.setItem(STORAGE_KEY_TIER, energyTier);
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [energyTier]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_LOGGED_TODAY, JSON.stringify({ date: todayIso(), items: loggedKeys }));
+    } catch {
+      // ignore
+    }
+  }, [loggedKeys]);
 
   const activeDay = WEEKLY_ROUTINE.find((d) => d.day === selectedDay) ?? WEEKLY_ROUTINE[0];
   const activePlan = activeDay.tiers[energyTier];
 
+  const sessionsLoggedCount = useMemo(() => {
+    try {
+      const raw = localStorage.getItem(WORKOUT_SESSIONS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.length : 0;
+    } catch {
+      return 0;
+    }
+  }, [loggedKeys]);
+
+  const loggedTodayCount = Object.values(loggedKeys).filter(Boolean).length;
+
+  const handleLogExercise = (ex: RoutineExercise, variantKey: ExerciseVersionKey) => {
+    const v = ex.variants[variantKey];
+    const payload = {
+      exercise: v.name,
+      sets: v.sets,
+      reps: v.reps,
+      weight: v.weight ?? 0,
+      unit: v.unit ?? 'lb',
+    };
+    appendStrengthSession(payload);
+    setLoggedKeys((prev) => ({ ...prev, [`${ex.id}:${variantKey}`]: true }));
+    onSendToWorkoutLog?.(payload);
+  };
+
+  const kpis = [
+    { label: '2027 Minimum', value: '3× / wk', sub: 'Mon · Wed · Fri core days' },
+    { label: 'Logged Today', value: String(loggedTodayCount), sub: `${sessionsLoggedCount} total in log` },
+    { label: 'Daily Steps', value: '10–12k', sub: 'Walking pad / Apple Watch' },
+    { label: 'Goal Weight', value: '120–130 lb', sub: 'Long-term target' },
+  ];
+
   return (
     <div style={{ display: 'grid', gap: '20px' }}>
-      {/* Goals Card */}
+      {/* Top KPIs + Goals */}
       <section
-        aria-label="Fitness Goals"
+        aria-label="Fitness Goals and KPIs"
         style={{
           backgroundColor: 'var(--health-surface, #2a0d19)',
           border: '1px solid rgba(255, 255, 255, 0.14)',
@@ -319,42 +426,45 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
           padding: '22px',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '12px',
-            marginBottom: '14px',
-          }}
-        >
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
           <div>
             <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--muted)' }}>
-              Fitness Routine · Planning
+              Fitness Routine · Overview
             </div>
             <h2 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: '24px', fontWeight: 500, margin: '2px 0 0' }}>
-              Short-Term &amp; Long-Term Goals
+              2027 Targets &amp; Routine
             </h2>
           </div>
-          <a
-            href={MUSCLE_WIKI_HOME}
-            target="_blank"
-            rel="noreferrer"
-            className="btn"
-            style={{ textDecoration: 'none', fontSize: '12px' }}
-          >
-            Open MuscleWiki (Female Model) ↗
+          <a href={MUSCLE_WIKI_HOME} target="_blank" rel="noreferrer" className="btn" style={{ textDecoration: 'none', fontSize: '12px' }}>
+            MuscleWiki (Female Model) ↗
           </a>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+          {kpis.map((k) => (
+            <div
+              key={k.label}
+              style={{
+                backgroundColor: 'var(--health-inset, #411629)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                borderRadius: '10px',
+                padding: '14px',
+              }}
+            >
+              <div style={{ fontSize: '12px', color: 'var(--muted)' }}>{k.label}</div>
+              <div style={{ fontSize: '22px', fontWeight: 600, marginTop: '4px' }}>{k.value}</div>
+              <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '2px' }}>{k.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
           <label style={{ display: 'grid', gap: '6px', fontSize: '12px', color: 'var(--muted)' }}>
-            SHORT-TERM GOAL (12 WEEKS)
+            SHORT-TERM GOAL
             <textarea
               value={goals.shortTerm}
               onChange={(e) => setGoals((g) => ({ ...g, shortTerm: e.target.value }))}
-              rows={3}
+              rows={2}
               style={{
                 backgroundColor: 'var(--health-inset, #411629)',
                 border: '1px solid rgba(255, 255, 255, 0.14)',
@@ -370,7 +480,7 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
             <textarea
               value={goals.longTerm}
               onChange={(e) => setGoals((g) => ({ ...g, longTerm: e.target.value }))}
-              rows={3}
+              rows={2}
               style={{
                 backgroundColor: 'var(--health-inset, #411629)',
                 border: '1px solid rgba(255, 255, 255, 0.14)',
@@ -384,7 +494,7 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
         </div>
       </section>
 
-      {/* Energy Tier Selector + Weekly Schedule */}
+      {/* Schedule + 3 Exercise Versions + Auto-Log */}
       <section
         aria-label="Workout Schedule"
         style={{
@@ -395,19 +505,10 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
           padding: '22px',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '12px',
-            marginBottom: '16px',
-          }}
-        >
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
           <div>
             <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--muted)' }}>
-              Capacity-Based Split
+              {activeDay.coreDay ? 'Core 3×/Week Day' : 'Optional / Recovery'} · Gym or Home
             </div>
             <h2 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: '24px', fontWeight: 500, margin: '2px 0 0' }}>
               {activeDay.day} · {activeDay.focus}
@@ -422,6 +523,7 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
                   key={tier}
                   type="button"
                   onClick={() => setEnergyTier(tier)}
+                  title={TIER_META[tier].hint}
                   style={{
                     padding: '8px 12px',
                     borderRadius: '6px',
@@ -431,7 +533,6 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
                     color: active ? 'var(--btn-ink, #fff7ed)' : 'var(--ink)',
                     border: '1px solid rgba(255, 255, 255, 0.14)',
                   }}
-                  title={TIER_META[tier].hint}
                 >
                   {TIER_META[tier].label}
                 </button>
@@ -440,7 +541,6 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
           </div>
         </div>
 
-        {/* Day Pills */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px' }}>
           {WEEKLY_ROUTINE.map((d) => {
             const isSelected = d.day === selectedDay;
@@ -458,13 +558,12 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
                   border: '1px solid rgba(255, 255, 255, 0.14)',
                 }}
               >
-                {d.day.slice(0, 3)}
+                {d.day.slice(0, 3)}{d.coreDay ? ' •' : ''}
               </button>
             );
           })}
         </div>
 
-        {/* Active Plan Card */}
         <div
           style={{
             backgroundColor: 'var(--health-inset, #411629)',
@@ -479,71 +578,95 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
           </div>
 
           <div style={{ display: 'grid', gap: '10px' }}>
-            {activePlan.exercises.map((ex) => (
-              <div
-                key={ex.id}
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '10px',
-                  padding: '10px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid rgba(255, 255, 255, 0.10)',
-                  backgroundColor: 'rgba(0, 0, 0, 0.14)',
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: '14px', fontWeight: 600 }}>{ex.name}</div>
-                  <div style={{ fontSize: '12px', color: 'var(--muted)' }}>
-                    {ex.sets} sets × {ex.reps} reps
-                    {ex.muscleWikiUrl && (
-                      <>
-                        {' · '}
-                        <a href={ex.muscleWikiUrl} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>
-                          MuscleWiki
-                        </a>
-                      </>
-                    )}
+            {activePlan.exercises.map((ex) => {
+              const vKey: ExerciseVersionKey = versionsByExercise[ex.id] ?? 'home';
+              const v = ex.variants[vKey];
+              const isLogged = Boolean(loggedKeys[`${ex.id}:${vKey}`]);
+
+              return (
+                <div
+                  key={ex.id}
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '12px',
+                    borderRadius: '6px',
+                    border: '1px solid rgba(255, 255, 255, 0.10)',
+                    backgroundColor: 'rgba(0, 0, 0, 0.14)',
+                  }}
+                >
+                  <div style={{ minWidth: '210px' }}>
+                    <div style={{ fontSize: '14px', fontWeight: 600 }}>{v.name}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--muted)' }}>
+                      {v.sets} sets × {v.reps} reps ·{' '}
+                      <a href={v.muscleWikiUrl ?? MUSCLE_WIKI_HOME} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>
+                        MuscleWiki
+                      </a>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+                    {(['gym', 'home', 'swap'] as ExerciseVersionKey[]).map((k) => {
+                      const active = vKey === k;
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => setVersionsByExercise((prev) => ({ ...prev, [ex.id]: k }))}
+                          style={{
+                            padding: '5px 8px',
+                            borderRadius: '5px',
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            backgroundColor: active ? 'rgba(255, 255, 255, 0.18)' : 'transparent',
+                            color: active ? 'var(--ink)' : 'var(--muted)',
+                            border: '1px solid rgba(255, 255, 255, 0.14)',
+                          }}
+                        >
+                          {VERSION_LABELS[k]}
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      onClick={() => handleLogExercise(ex, vKey)}
+                      className="btn"
+                      style={{ fontSize: '12px', padding: '6px 10px' }}
+                    >
+                      {isLogged ? 'Logged ✓ (Log Again)' : '+ Log to Strength Log'}
+                    </button>
                   </div>
                 </div>
-
-                {onSendToWorkoutLog && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSendToWorkoutLog({
-                        exercise: ex.name,
-                        sets: ex.sets,
-                        reps: ex.reps,
-                        weight: ex.weight ?? 0,
-                        unit: ex.unit ?? 'lb',
-                      })
-                    }
-                    className="btn"
-                    style={{ fontSize: '12px', padding: '6px 10px' }}
-                  >
-                    + Send to Strength Log
-                  </button>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {activePlan.notes && (
-            <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '12px' }}>
-              Note: {activePlan.notes}
-            </div>
+            <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '12px' }}>Note: {activePlan.notes}</div>
           )}
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255, 255, 255, 0.10)' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '10px',
+              marginTop: '16px',
+              paddingTop: '12px',
+              borderTop: '1px solid rgba(255, 255, 255, 0.10)',
+            }}
+          >
             <div style={{ fontSize: '12px', color: 'var(--muted)' }}>
               Apple Watch tracks duration, active calories &amp; heart rate automatically via Apple Health sync.
             </div>
             {onGoToHealthCenter && (
               <button type="button" className="btn" onClick={onGoToHealthCenter} style={{ fontSize: '12px', padding: '6px 10px' }}>
-                Open Workout &amp; Strength Progression →
+                View Workout &amp; Strength Progression →
               </button>
             )}
           </div>
