@@ -35,7 +35,6 @@ export function PhysicalWellnessDashboard({
   const [error, setError] = useState<string | null>(null);
 
   const [latestByLabel, setLatest] = useState(new Map<string, HealthEventRow>());
-  const [lastUpload, setLastUpload] = useState('');
   const refreshRef = React.useRef<() => void>(() => {});
   useEffect(() => {
     if (!db || !userId) return;
@@ -59,8 +58,8 @@ export function PhysicalWellnessDashboard({
       setError([recent,batches,...metrics].some(r=>r.error) ? 'Could not refresh all health readings.' : null);
       setEvents((recent.data ?? []) as HealthEventRow[]);
       setLatest(new Map(metrics.flatMap(result=>(result.data ?? []) as HealthEventRow[]).map(row=>[row.label,row])));
-      const stamp = batches.data?.[0]?.finished_at;
-      setLastUpload(stamp ? new Date(stamp).toLocaleString() : '');
+      const stamp = batches.data?.[0]?.finished_at ?? null;
+      setLastUploadIso(stamp);
     };
     void refresh();
     const timer = window.setInterval(refresh,60000);
@@ -189,7 +188,7 @@ export function PhysicalWellnessDashboard({
         <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>
           Recent health readings
         </div>
-        {lastUpload && <p>Last Apple Health upload · {lastUpload}</p>}
+        {lastUploadIso && <p>Last Apple Health upload · {new Date(lastUploadIso).toLocaleString()}</p>}
         {loading && <div style={{ fontSize: '13px', color: '#57534e' }}>Loading health events…</div>}
         {error && <div style={{ fontSize: '13px', color: '#5c1d33' }}>{error}</div>}
         {!loading && !error && events.length === 0 && (
