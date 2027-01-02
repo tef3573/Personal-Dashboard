@@ -105,11 +105,20 @@ const gramFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
 const macros = { proteinG: 'Protein', carbsG: 'Carbs', fatG: 'Fat' };
 const macroKeys = Object.keys(macros) as (keyof typeof macros)[];
 
-function DailyTotals({ rows }: { rows: FoodLogEntry[] }) {
+type Nutrition = {
+  calories: number | null;
+  proteinG?: number | null;
+  carbsG?: number | null;
+  fatG?: number | null;
+};
+
+function DailyTotals({ rows }: { rows: Nutrition[] }) {
   if (!rows.length) return <p>No diary entries for this day.</p>;
-  const energy = rows.reduce((sum, row) => sum + row.calories, 0);
+  const energy = rows.every(row => row.calories != null)
+    ? rows.reduce((sum, row) => sum + (row.calories ?? 0), 0)
+    : null;
   return <dl className="food-totals">
-    <div><dt>Calories</dt><dd>{calorieFormat.format(energy)} <small>Cal</small></dd></div>
+    <div><dt>Calories</dt><dd>{energy == null ? '—' : <>{calorieFormat.format(energy)} <small>Cal</small></>}</dd></div>
     {macroKeys.map(key => {
       const values = rows.map(row => row[key]).filter((n): n is number => n != null && Number.isFinite(n));
       const total = values.reduce((sum, n) => sum + n, 0);
@@ -123,28 +132,47 @@ function DailyTotals({ rows }: { rows: FoodLogEntry[] }) {
 }
 
 export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:string;date:string}) {
-  const [summaries,setSummaries] = useState<Summary[]>([]);
-  const [syncError,setSyncError] = useState(false);
+  const [snapshot, setSnapshot] = useState<{
+    date: string; userId: string; rows: Summary[]; failed: boolean;
+  }>();
+  const current = snapshot && snapshot.date === date && snapshot.userId === userId ? snapshot : undefined;
+  const synced = current?.rows ?? [];
+  const fromMfp = (row: Summary) => /^my\s*fitness\s*pal$/i.test(row.producer.trim());
+  const mfp = synced.filter(fromMfp);
+  const otherSources = synced.filter(row => !fromMfp(row));
   const [entries, setEntries] = useState<FoodLogEntry[]>(loadEntries);
   const [status, setStatus] = useState<string>('');
   const dayEntries = useMemo(() => entries.filter(row => row.date === date), [entries, date]);
-  useEffect(()=>{
-    setSummaries([]);
-    if (!db || !userId) return;
-    let active=true;
-    const refresh=async()=>{
-      if(document.hidden) return;
-      const {data,error}=await db.rpc('healthkit_food',{day_key:date});
-      if(active) {
-        setSyncError(!!error);
-        setSummaries(data ?? []);
+
+  useEffect(() => {
+    if (!db || !userId || !date) return;
+    let active = true;
+    let pending = false;
+    const refresh = async () => {
+      if (document.hidden || pending) return;
+      pending = true;
+      try {
+        const { data, error } = await db.rpc('healthkit_food', { day_key: date });
+        if (error) throw error;
+        if (active) setSnapshot({ date, userId, rows: data ?? [], failed: false });
+      } catch {
+        if (active) setSnapshot(previous => ({
+          date, userId, failed: true,
+          rows: previous?.date === date && previous.userId === userId ? previous.rows : [],
+        }));
+      } finally {
+        pending = false;
       }
     };
     void refresh();
-    const timer=window.setInterval(refresh,60000);
-    document.addEventListener('visibilitychange',refresh);
-    return ()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',refresh)};
-  },[date,db,userId]);
+    const timer = window.setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [date, db, userId]);
 
   const [meal, setMeal] = useState('Lunch');
   const [food, setFood] = useState('');
@@ -252,17 +280,26 @@ export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:
         <p style={{ margin: '0 0 12px', fontSize: '12px', color: '#701939', fontWeight: 600 }}>{status}</p>
       )}
 
+      {userId && db && date && <section aria-label="MyFitnessPal daily totals" aria-live="polite">
+        <strong>MyFitnessPal via Apple Health · <time dateTime={date}>{date}</time></strong>
+        {!current ? <p>Checking for synced nutrition…</p> : current.failed ?
+          <p>Could not refresh nutrition. {synced.length > 0 && 'Showing the previous readings. '}Retrying automatically.</p> :
+          !mfp.length && <p>No MyFitnessPal readings for this day.</p>}
+        {mfp.map((row, i) => (
+          <React.Fragment key={i}>
+            {mfp.length > 1 && <p>MyFitnessPal source {i + 1}</p>}
+            <DailyTotals rows={[{ calories: row.kcal, proteinG: row.protein, carbsG: row.carbs, fatG: row.fat }]} />
+          </React.Fragment>
+        ))}
+        {otherSources.map((row, i) => (
+          <p key={i}>{row.producer} · {row.kcal == null ? '—' : calorieFormat.format(row.kcal)} Cal · Protein {row.protein == null ? '—' : gramFormat.format(row.protein)} g · Carbs {row.carbs == null ? '—' : gramFormat.format(row.carbs)} g · Fat {row.fat == null ? '—' : gramFormat.format(row.fat)} g</p>
+        ))}
+        <p style={{ marginBottom: 16 }}><small>Checks for uploads every minute while this page is visible. Synced totals stay separate from manual and CSV entries to avoid counting meals twice.</small></p>
+      </section>}
       <div aria-live="polite">
-        <strong>Diary · <time dateTime={date}>{date}</time></strong>
+        <strong>Diary · Manual &amp; CSV · <time dateTime={date}>{date}</time></strong>
         <DailyTotals rows={dayEntries} />
       </div>
-      {userId && <div style={{marginBottom:16,color:'#542036'}}>
-        <strong>Apple Health · {date}</strong>
-        {syncError ? <p>Could not load Apple Health nutrition.</p> : summaries.length===0 ?
-          <p>No synced nutrition for this date.</p> : summaries.map((row,i)=>
-          <p key={i}>{row.producer} · {row.kcal == null ? '—' : calorieFormat.format(row.kcal)} Cal · Protein {row.protein == null ? '—' : gramFormat.format(row.protein)} g · Carbs {row.carbs == null ? '—' : gramFormat.format(row.carbs)} g · Fat {row.fat == null ? '—' : gramFormat.format(row.fat)} g</p>)}
-        <small>Shown separately from diary entries to avoid counting the same meals twice.</small>
-      </div>}
       <form
         onSubmit={handleAdd}
         style={{
