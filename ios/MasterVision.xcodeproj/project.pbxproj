@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -69,7 +69,6 @@
 				5C9709658B369BA87FA840CE /* HealthAccess.swift */,
 				ED832FE8620DCB583B77AA28 /* CloudSync.swift */,
 			);
-			name = MasterVision;
 			path = MasterVision;
 			sourceTree = "<group>";
 		};
@@ -141,7 +140,6 @@
 				Base,
 			);
 			mainGroup = D161D1C7B99BC52FD7825DEC;
-			minimizedProjectReferenceProxies = 0;
 			packageReferences = (
 				DE16A0445B7DD274B6EA6B67 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
@@ -190,14 +188,17 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Master Vision";
 				INFOPLIST_FILE = MasterVision/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Master Vision";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Show activity and workouts, export XML, and optionally sync selected sleep, recovery metrics, workouts, nutrition, body measurements and activity to your private Master Vision account.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tef3573.MasterVisionCompanion;
 				SDKROOT = iphoneos;
@@ -270,14 +271,17 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Master Vision";
 				INFOPLIST_FILE = MasterVision/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Master Vision";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Show activity and workouts, export XML, and optionally sync selected sleep, recovery metrics, workouts, nutrition, body measurements and activity to your private Master Vision account.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tef3573.MasterVisionCompanion;
 				SDKROOT = iphoneos;
@@ -379,6 +383,8 @@
 				kind = exactVersion;
 				version = 2.56.0;
 			};
+			traits = (
+			);
 		};
 /* End XCRemoteSwiftPackageReference section */
 
