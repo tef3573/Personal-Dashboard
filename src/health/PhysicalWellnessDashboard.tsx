@@ -188,6 +188,11 @@ export function PhysicalWellnessDashboard({
         <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>
           Recent health readings
         </div>
+          {events.length > 0 && (
+            <button type="button" className="btn" onClick={() => setShowRawTable((v) => !v)}>
+              {showRawTable ? 'Hide rows' : 'Show rows'}
+            </button>
+          )}
         {lastUploadIso && <p>Last Apple Health upload · {new Date(lastUploadIso).toLocaleString()}</p>}
         {loading && <div style={{ fontSize: '13px', color: '#57534e' }}>Loading health events…</div>}
         {error && <div style={{ fontSize: '13px', color: '#5c1d33' }}>{error}</div>}
