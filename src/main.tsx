@@ -1,3 +1,5 @@
+import { movementTactic, weeklyCount, type WorkoutRule } from './health/workoutCredit';
+import { useWorkoutCredit } from './health/useWorkoutCredit';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
 import { FinancialHeadquartersPage } from './finance/FinancialHeadquartersPage';
 import { WorkoutTracker } from './health/WorkoutTracker';
@@ -65,6 +67,7 @@ type Data = {
   name: string;
   theme: string;
   cycleStart: string;
+  workoutRules?: Record<number, WorkoutRule>;
 };
 
 const KEY = 'master-vision-os-v1';
@@ -202,7 +205,7 @@ const seed = (): Data => ({
       title: 'Build sustainable PCOS & energy foundations',
       cycle: 1,
       tactics: [
-        { id: uid(), text: 'Move body (workout, walk, or 10-min stretch floor)', target: 3, logs: {} },
+        { id: uid(), text: movementTactic, target: 3, logs: {} },
         { id: uid(), text: 'Hit daily hydration goal (3× 24oz bottles)', target: 5, logs: {} },
       ],
     },
@@ -601,6 +604,22 @@ function App() {
     setSyncStatus('idle');
   };
 
+  const cycleDate = shift(data.cycleStart, (cycle - 1) * 91);
+  const wk = shift(cycleDate, (week - 1) * 7);
+  const activeGoals = data.goals.filter((g) => g.cycle === cycle);
+  const tactics = activeGoals.flatMap((g) => g.tactics);
+  const rule = data.workoutRules?.[cycle];
+  const defaultId = activeGoals.find(g => g.area === 'Physical Health')?.tactics.find(t => t.text === movementTactic)?.id;
+  const linkedId = rule?.tacticId ?? defaultId ?? '';
+  const linked = tactics.find(t => t.id === linkedId);
+  const excluded = new Set<string>(Array.isArray(rule?.excluded) ? rule.excluded : []);
+  const healthWeek = useWorkoutCredit(supabase, cloudReady && linked ? session?.user.id : undefined, wk, shift(wk, 7));
+  const credits = healthWeek?.rows.filter(w => !excluded.has(w.record_key)).length ?? 0;
+  const countFor = (t: Tactic) => weeklyCount(t, wk, linkedId, credits);
+  const saveWorkoutRule = (tacticId: string, omitted: Set<string>) => setData(d => ({
+    ...d, workoutRules: { ...d.workoutRules, [cycle]: { tacticId, excluded: [...omitted] } },
+  }));
+
   if (supabase && !authReady) {
     return (
       <div
@@ -715,11 +734,7 @@ function App() {
   const taskDone = dayTasks.filter((t) => t.done).length;
   const habitDone = data.habits.filter((h) => h.days.includes(date)).length;
   const journal = data.journal[date] || emptyJournal;
-  const cycleDate = shift(data.cycleStart, (cycle - 1) * 91);
-  const wk = shift(cycleDate, (week - 1) * 7);
-  const activeGoals = data.goals.filter((g) => g.cycle === cycle);
-  const tactics = activeGoals.flatMap((g) => g.tactics);
-  const doneTactics = tactics.reduce((a, t) => a + Math.min(t.target, t.logs[wk] || 0), 0);
+  const doneTactics = tactics.reduce((a, t) => a + Math.min(t.target, countFor(t)), 0);
   const totalTactics = tactics.reduce((a, t) => a + t.target, 0);
   const execution = totalTactics ? Math.round((doneTactics / totalTactics) * 100) : 0;
 
@@ -1377,6 +1392,42 @@ function App() {
                   </small>
                 </div>
               </section>
+              {session && cloudReady && (
+                <section className="panel" aria-label="Apple Health workout credit">
+                  <div className="eyebrow">Apple Health · Cycle {cycle}</div>
+                  <label>Count workouts toward{' '}
+                    <select style={{maxWidth:'100%'}} value={linked?.id ?? ''}
+                      onChange={e => saveWorkoutRule(e.target.value, excluded)}>
+                      <option value="">Off</option>
+                      {activeGoals.map(goal => <optgroup key={goal.id} label={goal.title}>
+                        {goal.tactics.map(t => <option key={t.id} value={t.id}>{t.text}</option>)}
+                      </optgroup>)}
+                    </select>
+                  </label>
+                  {linked && <>
+                    <p className="muted">Each completed Apple Health workout counts once in its recorded week.
+                      Changing the tactic moves credit for this cycle. Manual counts stay separate.</p>
+                    <div role="status">{!healthWeek ? 'Checking workouts…' : healthWeek.failed ?
+                      'Could not refresh workouts. Credit may be out of date.' :
+                      !healthWeek.rows.length ? 'No synced workouts for this week.' : null}</div>
+                    {!!healthWeek?.rows.length && <details>
+                      <summary style={{cursor:'pointer'}}>{credits} of {healthWeek.rows.length} workouts counted · Review</summary>
+                      <p>Uncheck workouts already logged manually. This leaves Apple Health unchanged.</p>
+                      {healthWeek.rows.map(w => <label key={w.record_key} style={{display:'block',paddingBlock:6}}>
+                        <input type="checkbox" checked={!excluded.has(w.record_key)} onChange={e => {
+                          const next = new Set(excluded);
+                          if (e.target.checked) next.delete(w.record_key);
+                          else next.add(w.record_key);
+                          saveWorkoutRule(linkedId, next);
+                        }} /> {fmt(w.local_day, {weekday:'short',month:'short',day:'numeric'})} ·{' '}
+                        {w.label.replace(/([a-z])([A-Z])/g, '$1 $2')} ·{' '}
+                        {new Date(w.starts_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+                        {w.duration_seconds != null && ' · ' + Math.round(w.duration_seconds / 60) + ' min'}
+                      </label>)}
+                    </details>}
+                  </>}
+                </section>
+              )}
               <div className="goal-grid">
                 {activeGoals.map((g, idx) => (
                   <section
@@ -1400,7 +1451,10 @@ function App() {
                         <div key={t.id} className="tactic">
                           <div>
                             <span>{t.text}</span>
-                            {progress(t.logs[wk] || 0, t.target)}
+                            {progress(countFor(t), t.target)}
+                            {session && t.id === linkedId && <small className="muted">
+                              {t.logs[wk] || 0} manual · {healthWeek ? credits : '…'} Apple Health
+                            </small>}
                           </div>
                           <div className="counter">
                             <button
@@ -1411,7 +1465,7 @@ function App() {
                               −
                             </button>
                             <strong>
-                              {t.logs[wk] || 0}/{t.target}
+                              {countFor(t)}/{t.target}
                             </strong>
                             <button aria-label={`Increase ${t.text}`} onClick={() => changeTactic(g.id, t.id, 1)}>
                               +
