@@ -50,6 +50,7 @@ interface Props {
 
 const STORAGE_KEY_GOALS = 'mv_fitness_goals_v2';
 const STORAGE_KEY_TIER = 'mv_fitness_energy_tier_v1';
+const STORAGE_KEY_ROUTINE = 'mv_fitness_routine_v1';
 const STORAGE_KEY_LOGGED_TODAY = 'mv_fitness_logged_today_v1';
 const WORKOUT_SESSIONS_KEY = 'mv_workout_sessions_v1';
 
@@ -79,7 +80,7 @@ const mkEx = (
   };
 };
 
-const WEEKLY_ROUTINE: DayRoutine[] = [
+const DEFAULT_WEEKLY_ROUTINE: DayRoutine[] = [
   {
     day: 'Sunday',
     focus: 'Active Rest: Walking',
@@ -318,6 +319,17 @@ function appendStrengthSession(entry: {
 }
 
 export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter }: Props) {
+  const [routine, setRoutine] = useState<DayRoutine[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_ROUTINE);
+      if (!saved) return DEFAULT_WEEKLY_ROUTINE;
+      const parsed = JSON.parse(saved);
+      return Array.isArray(parsed) && parsed.length === 7 ? parsed : DEFAULT_WEEKLY_ROUTINE;
+    } catch {
+      return DEFAULT_WEEKLY_ROUTINE;
+    }
+  });
+
   const [goals, setGoals] = useState<FitnessGoals>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_GOALS);
@@ -348,10 +360,25 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
     }
   });
 
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newHomeName, setNewHomeName] = useState('');
+  const [newSwapName, setNewSwapName] = useState('');
+  const [newSets, setNewSets] = useState('3');
+  const [newReps, setNewReps] = useState('10');
+
   const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
   const [selectedDay, setSelectedDay] = useState<string>(
-    WEEKLY_ROUTINE.some((d) => d.day === todayName) ? todayName : 'Monday'
+    DEFAULT_WEEKLY_ROUTINE.some((d) => d.day === todayName) ? todayName : 'Monday'
   );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_ROUTINE, JSON.stringify(routine));
+    } catch {
+      // ignore
+    }
+  }, [routine]);
 
   useEffect(() => {
     try {
@@ -377,7 +404,7 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
     }
   }, [loggedKeys]);
 
-  const activeDay = WEEKLY_ROUTINE.find((d) => d.day === selectedDay) ?? WEEKLY_ROUTINE[0];
+  const activeDay = routine.find((d) => d.day === selectedDay) ?? routine[0];
   const activePlan = activeDay.tiers[energyTier];
 
   const sessionsLoggedCount = useMemo(() => {
@@ -404,6 +431,72 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
     appendStrengthSession(payload);
     setLoggedKeys((prev) => ({ ...prev, [`${ex.id}:${variantKey}`]: true }));
     onSendToWorkoutLog?.(payload);
+  };
+
+  const handleAddExercise = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    const setsNum = Math.max(1, Number(newSets) || 3);
+    const repsNum = Math.max(1, Number(newReps) || 10);
+    const homeLabel = newHomeName.trim() || trimmed;
+    const swapLabel = newSwapName.trim() || 'Walking Pad / Mobility';
+
+    const created = mkEx(
+      `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      [trimmed, setsNum, repsNum],
+      [homeLabel, setsNum, repsNum],
+      [swapLabel, 1, 1]
+    );
+
+    setRoutine((prev) =>
+      prev.map((d) =>
+        d.day === activeDay.day
+          ? {
+              ...d,
+              tiers: {
+                ...d.tiers,
+                [energyTier]: {
+                  ...d.tiers[energyTier],
+                  exercises: [...d.tiers[energyTier].exercises, created],
+                },
+              },
+            }
+          : d
+      )
+    );
+
+    setNewName('');
+    setNewHomeName('');
+    setNewSwapName('');
+    setNewSets('3');
+    setNewReps('10');
+    setShowAddForm(false);
+  };
+
+  const handleDeleteExercise = (exerciseId: string) => {
+    setRoutine((prev) =>
+      prev.map((d) =>
+        d.day === activeDay.day
+          ? {
+              ...d,
+              tiers: {
+                ...d.tiers,
+                [energyTier]: {
+                  ...d.tiers[energyTier],
+                  exercises: d.tiers[energyTier].exercises.filter((ex) => ex.id !== exerciseId),
+                },
+              },
+            }
+          : d
+      )
+    );
+  };
+
+  const handleResetDay = () => {
+    const fallback = DEFAULT_WEEKLY_ROUTINE.find((d) => d.day === activeDay.day);
+    if (!fallback) return;
+    setRoutine((prev) => prev.map((d) => (d.day === activeDay.day ? fallback : d)));
   };
 
   const kpis = [
@@ -494,7 +587,7 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
         </div>
       </section>
 
-      {/* Schedule + 3 Exercise Versions + Auto-Log */}
+      {/* Schedule + 3 Exercise Versions + Add/Delete + Auto-Log */}
       <section
         aria-label="Workout Schedule"
         style={{
@@ -541,28 +634,113 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px' }}>
-          {WEEKLY_ROUTINE.map((d) => {
-            const isSelected = d.day === selectedDay;
-            return (
-              <button
-                key={d.day}
-                type="button"
-                onClick={() => setSelectedDay(d.day)}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: '6px',
-                  fontSize: '12px',
-                  backgroundColor: isSelected ? 'var(--btn-bg, #912e52)' : 'transparent',
-                  color: isSelected ? 'var(--btn-ink, #fff7ed)' : 'var(--muted)',
-                  border: '1px solid rgba(255, 255, 255, 0.14)',
-                }}
-              >
-                {d.day.slice(0, 3)}{d.coreDay ? ' •' : ''}
-              </button>
-            );
-          })}
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {routine.map((d) => {
+              const isSelected = d.day === selectedDay;
+              return (
+                <button
+                  key={d.day}
+                  type="button"
+                  onClick={() => setSelectedDay(d.day)}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    backgroundColor: isSelected ? 'var(--btn-bg, #912e52)' : 'transparent',
+                    color: isSelected ? 'var(--btn-ink, #fff7ed)' : 'var(--muted)',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                  }}
+                >
+                  {d.day.slice(0, 3)}{d.coreDay ? ' •' : ''}
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setShowAddForm((v) => !v)}
+              style={{ fontSize: '12px', padding: '6px 10px' }}
+            >
+              {showAddForm ? 'Cancel' : '+ Add Workout'}
+            </button>
+            <button
+              type="button"
+              onClick={handleResetDay}
+              style={{
+                fontSize: '12px',
+                padding: '6px 10px',
+                borderRadius: '6px',
+                backgroundColor: 'transparent',
+                color: 'var(--muted)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+              }}
+            >
+              Reset Day
+            </button>
+          </div>
         </div>
+
+        {showAddForm && (
+          <form
+            onSubmit={handleAddExercise}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+              gap: '10px',
+              marginBottom: '14px',
+              padding: '14px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--health-inset, #411629)',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+            }}
+          >
+            <input
+              type="text"
+              placeholder="Gym exercise (required)"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              required
+              style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(0,0,0,0.2)', color: 'var(--ink)' }}
+            />
+            <input
+              type="text"
+              placeholder="Home version (optional)"
+              value={newHomeName}
+              onChange={(e) => setNewHomeName(e.target.value)}
+              style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(0,0,0,0.2)', color: 'var(--ink)' }}
+            />
+            <input
+              type="text"
+              placeholder="Swap / low-impact (optional)"
+              value={newSwapName}
+              onChange={(e) => setNewSwapName(e.target.value)}
+              style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(0,0,0,0.2)', color: 'var(--ink)' }}
+            />
+            <input
+              type="number"
+              min={1}
+              placeholder="Sets"
+              value={newSets}
+              onChange={(e) => setNewSets(e.target.value)}
+              style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(0,0,0,0.2)', color: 'var(--ink)' }}
+            />
+            <input
+              type="number"
+              min={1}
+              placeholder="Reps"
+              value={newReps}
+              onChange={(e) => setNewReps(e.target.value)}
+              style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(0,0,0,0.2)', color: 'var(--ink)' }}
+            />
+            <button type="submit" className="btn" style={{ fontSize: '12px', padding: '8px 12px' }}>
+              Save to {activeDay.day.slice(0, 3)}
+            </button>
+          </form>
+        )}
 
         <div
           style={{
@@ -638,6 +816,22 @@ export default function FitnessRoutine({ onSendToWorkoutLog, onGoToHealthCenter 
                       style={{ fontSize: '12px', padding: '6px 10px' }}
                     >
                       {isLogged ? 'Logged ✓ (Log Again)' : '+ Log to Strength Log'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteExercise(ex.id)}
+                      aria-label={`Delete ${v.name}`}
+                      style={{
+                        padding: '6px 8px',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        backgroundColor: 'transparent',
+                        color: 'var(--muted)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                      }}
+                    >
+                      Delete
                     </button>
                   </div>
                 </div>
