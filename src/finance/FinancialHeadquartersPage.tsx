@@ -26,6 +26,8 @@ export const FinancialHeadquartersPage: React.FC = () => {
   const [syncNonce, setSyncNonce] = useState(0);
 
   const { bank, warning } = useBankData(syncNonce);
+  const healthy = bank.links.filter(link => link.status === 'active' && !link.background_error);
+  const latest = bank.links.map(link => link.last_background_sync).filter(Boolean).sort().pop();
   return (
     <div className="mv-page">
       <header className="mv-page-header">
@@ -34,6 +36,27 @@ export const FinancialHeadquartersPage: React.FC = () => {
           <p className="mv-muted">Cash flow, budgets, debt, goals, investments, and reviews.</p>
         </div>
         <PlaidConnectBar onSynced={() => setSyncNonce((n) => n + 1)} />
+        {bank.links.length > 0 && (
+          <details style={{ flexBasis: '100%' }}>
+            <summary style={{ cursor: 'pointer' }}>
+              {healthy.length} of {bank.links.length} connections active · {latest
+                ? 'Latest background sync ' + new Date(latest).toLocaleString('en-US')
+                : 'Waiting for first background sync'}
+            </summary>
+            {bank.links.map(link => (
+              <p key={link.id} className="mv-muted">
+                <strong>{link.institution_name}</strong> · {link.status === 'disconnected'
+                  ? 'Disconnected'
+                  : link.background_error === 'reauthorize' || link.status === 'needs_reauth'
+                    ? 'Bank sign-in required'
+                    : link.background_error ? 'Sync delayed · Retrying automatically' : 'Active'}
+                {' · '}{link.last_synced_at
+                  ? 'Last synced ' + new Date(link.last_synced_at).toLocaleString('en-US')
+                  : 'Waiting for first sync'}
+              </p>
+            ))}
+          </details>
+        )}
         <nav className="mv-row" aria-label="Finance sections">
           <button type="button" onClick={() => setTab('overview')} aria-pressed={tab === 'overview'}>
             Overview

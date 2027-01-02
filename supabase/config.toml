@@ -1,0 +1,5 @@
+project_id = "master-vision-os"
+
+# Plaid sends a signed webhook, and Cron sends a single-use ticket.
+[functions.plaid-background]
+verify_jwt = false
