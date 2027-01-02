@@ -46,15 +46,16 @@ export function WorkoutTracker({
   tacticOptions = [],
   activeWeekKey = '',
   onSyncTacticCount,
+  prefill,
 }: WorkoutTrackerProps) {
   const [sessions, setSessions] = useState<WorkoutSession[]>(loadSessions);
   useEffect(() => {
     if (!prefill) return;
-    if (typeof setExercise === 'function') setExercise(prefill.exercise);
-    if (typeof setSets === 'function') setSets(String(prefill.sets));
-    if (typeof setReps === 'function') setReps(String(prefill.reps));
-    if (typeof setWeight === 'function') setWeight(String(prefill.weight));
-    if (typeof setUnit === 'function') setUnit(prefill.unit);
+    setExercise(prefill.exercise);
+    setSets(String(prefill.sets));
+    setReps(String(prefill.reps));
+    setWeight(String(prefill.weight));
+    setUnit(prefill.unit);
   }, [prefill])
   const [exercise, setExercise] = useState('');
   const [sets, setSets] = useState('3');
