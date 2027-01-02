@@ -271,8 +271,8 @@ export function PhysicalWellnessDashboard({
             <div
               key={key}
               style={{
-                backgroundColor: 'var(--surface, var(--soft, var(--paper)))',
-                border: '1px solid var(--border, var(--line))',
+                backgroundColor: 'var(--paper)',
+                border: '1px solid var(--line)',
                 borderRadius: 0,
                 padding: '14px 16px',
               }}
