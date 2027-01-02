@@ -93,8 +93,8 @@ export function PhysicalWellnessDashboard({
     <section
       aria-label="Physical Wellness Dashboard"
       style={{
-        backgroundColor: 'var(--health-surface, #f6f1e7)',
-        border: '1px solid rgba(92, 29, 51, 0.22)',
+        backgroundColor: 'var(--paper)',
+        border: '1px solid var(--line)',
         borderLeft: '4px solid #5c1d33',
         borderRadius: '14px',
         padding: '24px',
@@ -126,7 +126,7 @@ export function PhysicalWellnessDashboard({
               fontWeight: 600,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: '#5c1d33',
+              color: 'var(--wine, var(--accent))',
             }}
           >
             Health Center · Overview
@@ -159,17 +159,17 @@ export function PhysicalWellnessDashboard({
             <div
               key={key}
               style={{
-                backgroundColor: 'var(--health-inset, #fbf8f3)',
-                border: '1px solid rgba(92, 29, 51, 0.14)',
-                borderRadius: '10px',
+                backgroundColor: 'var(--soft, var(--paper))',
+                border: '1px solid var(--line)',
+                borderRadius: 0,
                 padding: '14px 16px',
               }}
             >
-              <div style={{ fontSize: '12px', color: '#57534e' }}>{title}</div>
+              <div style={{ fontSize: '12px', color: 'var(--muted)' }}>{title}</div>
               <div style={{ fontSize: '22px', fontWeight: 600, marginTop: '4px' }}>
                 {formatMetric(ev)}
               </div>
-              <div style={{ fontSize: '11px', color: '#5c1d33', marginTop: '6px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--wine, var(--accent))', marginTop: '6px' }}>
                 {ev ? formatProvenanceBadge(sourceLabel, ev.alternate_sources) : 'Awaiting sync · No Apple Health reading yet'}
               </div>
             </div>
@@ -179,9 +179,9 @@ export function PhysicalWellnessDashboard({
 
       <div
         style={{
-          backgroundColor: 'var(--health-inset, #fbf8f3)',
-          border: '1px solid rgba(92, 29, 51, 0.14)',
-          borderRadius: '10px',
+          backgroundColor: 'var(--soft, var(--paper))',
+          border: '1px solid var(--line)',
+          borderRadius: 0,
           padding: '16px',
         }}
       >
@@ -194,10 +194,10 @@ export function PhysicalWellnessDashboard({
             </button>
           )}
         {lastUploadIso && <p>Last Apple Health upload · {new Date(lastUploadIso).toLocaleString()}</p>}
-        {loading && <div style={{ fontSize: '13px', color: '#57534e' }}>Loading health events…</div>}
-        {error && <div style={{ fontSize: '13px', color: '#5c1d33' }}>{error}</div>}
+        {loading && <div style={{ fontSize: '13px', color: 'var(--muted)' }}>Loading health events…</div>}
+        {error && <div style={{ fontSize: '13px', color: 'var(--wine, var(--accent))' }}>{error}</div>}
         {!loading && !error && events.length === 0 && (
-          <div style={{ fontSize: '13px', color: '#57534e' }}>
+          <div style={{ fontSize: '13px', color: 'var(--muted)' }}>
             No readings yet. Enable automatic sync in the Master Vision iPhone app.
           </div>
         )}
@@ -205,7 +205,7 @@ export function PhysicalWellnessDashboard({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
-                <tr style={{ textAlign: 'left', borderBottom: '1px solid rgba(92,29,51,0.16)' }}>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--line)' }}>
                   <th style={{ padding: '8px 6px' }}>Day</th>
                   <th style={{ padding: '8px 6px' }}>Metric</th>
                   <th style={{ padding: '8px 6px' }}>Value</th>
@@ -216,11 +216,11 @@ export function PhysicalWellnessDashboard({
                 {showRawTable && events.slice(0, 25).map((ev) => {
                   const sourceLabel = ev.health_sources?.display_name ?? ev.health_sources?.source_key ?? 'Unattributed source';
                   return (
-                    <tr key={ev.id} style={{ borderBottom: '1px solid rgba(92,29,51,0.08)' }}>
+                    <tr key={ev.id} style={{ borderBottom: '1px solid var(--line)' }}>
                       <td style={{ padding: '8px 6px', fontFamily: 'monospace' }}>{ev.local_day}</td>
                       <td style={{ padding: '8px 6px' }}>{ev.label}</td>
                       <td style={{ padding: '8px 6px' }}>{formatMetric(ev)}</td>
-                      <td style={{ padding: '8px 6px', color: '#5c1d33' }}>
+                      <td style={{ padding: '8px 6px', color: 'var(--wine, var(--accent))' }}>
                         {formatProvenanceBadge(sourceLabel, ev.alternate_sources)}
                       </td>
                     </tr>
