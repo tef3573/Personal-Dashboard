@@ -1043,3 +1043,10 @@ html[data-theme=dark] section[aria-label="Physical Wellness Dashboard"] .mv-heal
   flex-shrink: 0;
   margin-left: auto;
 }
+
+/* === HEALTH CENTER: CHAMPAGNE GOLD NUMERIC READOUTS === */
+html[data-theme=dark] .mv-health-sync-value,
+html[data-theme=dark] section[aria-label="Physical Wellness Dashboard"] [style*="fontSize: '22px'"],
+html[data-theme=dark] section[aria-label="Physical Wellness Dashboard"] [style*="font-size: 22px"] {
+  color: #E0BD87;
+}
