@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { PlaidData } from './plaidData';
 import { useCallback, useEffect, useState } from 'react';
 import type { FinAccount, FinCategory, FinTransaction, FinTxnType } from './types';
 
@@ -144,10 +146,12 @@ export function useFinanceLedger() {
     setLoading(false);
   }, []);
 
+  const bank = useContext(PlaidData);
   return {
-    accounts: state.accounts,
+    manualAccounts: state.accounts,
+    accounts: [...state.accounts, ...bank.accounts],
     categories: state.categories,
-    transactions: state.transactions,
+    transactions: [...state.transactions, ...bank.transactions].sort((a,b) => b.txn_date.localeCompare(a.txn_date)),
     loading,
     error,
     addTransaction,

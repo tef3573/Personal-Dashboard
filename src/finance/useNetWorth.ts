@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { PlaidData } from './plaidData';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FinBalanceSnapshot, NetWorthSummary } from './netWorthTypes';
 import type { FinAccount, FinAccountType, FinOwnership } from './types';
@@ -153,12 +155,14 @@ export function useNetWorth() {
     [accounts]
   );
 
+  const bank = useContext(PlaidData);
+  const allAccounts = useMemo(() => [...accounts, ...bank.accounts], [accounts, bank]);
   const summary = useMemo<NetWorthSummary>(() => {
     let personalAssetsCents = 0;
     let personalLiabilitiesCents = 0;
     let custodialTotalCents = 0;
 
-    for (const a of accounts) {
+    for (const a of allAccounts) {
       if (!a.is_active) continue;
       if (a.ownership === 'custodial') {
         custodialTotalCents += a.current_balance_cents;
@@ -179,20 +183,20 @@ export function useNetWorth() {
       custodialTotalCents,
       combinedTotalCents: personalNetWorthCents + custodialTotalCents,
     };
-  }, [accounts]);
+  }, [allAccounts]);
 
   const history = useMemo(() => {
     const byDate = new Map<string, number>();
-    const sorted = [...snapshots].sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date));
+    const sorted = [...snapshots, ...bank.snapshots].sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date));
     const latestByAccount = new Map<string, number>();
 
     for (const snap of sorted) {
       latestByAccount.set(snap.account_id, snap.balance_cents);
-      const acct = accounts.find((a) => a.id === snap.account_id);
+      const acct = allAccounts.find((a) => a.id === snap.account_id);
       if (acct?.ownership === 'custodial') continue;
       let total = 0;
       for (const [accId, bal] of latestByAccount.entries()) {
-        const meta = accounts.find((a) => a.id === accId);
+        const meta = allAccounts.find((a) => a.id === accId);
         if (meta && meta.ownership !== 'custodial' && meta.is_active) {
           total += bal;
         }
@@ -204,10 +208,11 @@ export function useNetWorth() {
       date,
       netWorthCents,
     }));
-  }, [accounts, snapshots]);
+  }, [allAccounts, snapshots, bank]);
 
   return {
-    accounts,
+    accounts: allAccounts,
+    manualAccounts: accounts,
     snapshots,
     summary,
     history,

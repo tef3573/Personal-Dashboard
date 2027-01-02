@@ -6,6 +6,7 @@ import { IncomeExpenseTracker } from './IncomeExpenseTracker';
 import { IncomePlansTracker } from './IncomePlansTracker';
 import { MonthlyBudgetTracker } from './MonthlyBudgetTracker';
 import { NetWorthDashboard } from './NetWorthDashboard';
+import { PlaidData, useBankData } from './plaidData';
 import { PlaidConnectBar } from './PlaidConnectBar';
 import { QuarterlyReviewsTracker } from './QuarterlyReviewsTracker';
 import { SavingsGoalsTracker } from './SavingsGoalsTracker';
@@ -24,8 +25,9 @@ export const FinancialHeadquartersPage: React.FC = () => {
   const [tab, setTab] = useState<FinanceTab>('overview');
   const [syncNonce, setSyncNonce] = useState(0);
 
+  const { bank, warning } = useBankData(syncNonce);
   return (
-    <div className="mv-page" key={syncNonce}>
+    <div className="mv-page">
       <header className="mv-page-header">
         <div>
           <h1>Financial Headquarters</h1>
@@ -59,6 +61,8 @@ export const FinancialHeadquartersPage: React.FC = () => {
           </button>
         </nav>
       </header>
+      {warning && <p role="alert">{warning}</p>}
+      <PlaidData.Provider value={bank}>
 
       {tab === 'overview' && (
         <div className="mv-stack">
@@ -84,6 +88,7 @@ export const FinancialHeadquartersPage: React.FC = () => {
           <QuarterlyReviewsTracker />
         </div>
       )}
+      </PlaidData.Provider>
     </div>
   );
 };

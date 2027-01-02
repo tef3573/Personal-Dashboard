@@ -3,7 +3,7 @@ import { dollarsToCents, formatCents, type FinAccountType, type FinOwnership } f
 import { useNetWorth } from './useNetWorth';
 
 export const NetWorthDashboard: React.FC = () => {
-  const { accounts, summary, history, addAccount, recordSnapshot } = useNetWorth();
+  const { accounts, manualAccounts, summary, history, addAccount, recordSnapshot } = useNetWorth();
 
   const [name, setName] = useState('');
   const [institution, setInstitution] = useState('');
@@ -112,7 +112,7 @@ export const NetWorthDashboard: React.FC = () => {
             onChange={(e) => setSnapAccountId(e.target.value)}
             aria-label="Snapshot account"
           >
-            {accounts.map((a) => (
+            {manualAccounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name} ({a.ownership})
               </option>

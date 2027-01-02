@@ -3,7 +3,7 @@ import { dollarsToCents, formatCents, type FinTxnType } from './types';
 import { useFinanceLedger } from './useFinanceLedger';
 
 export const IncomeExpenseTracker: React.FC = () => {
-  const { accounts, categories, transactions, addTransaction, deleteTransaction } = useFinanceLedger();
+  const { accounts, manualAccounts, categories, transactions, addTransaction, deleteTransaction } = useFinanceLedger();
 
   const today = new Date().toISOString().slice(0, 10);
   const [monthFilter, setMonthFilter] = useState<string>(today.slice(0, 7));
@@ -149,7 +149,7 @@ export const IncomeExpenseTracker: React.FC = () => {
           ))}
         </select>
         <select value={accountId} onChange={(e) => setAccountId(e.target.value)} aria-label="Account">
-          {accounts.map((a) => (
+          {manualAccounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
             </option>
@@ -206,9 +206,9 @@ export const IncomeExpenseTracker: React.FC = () => {
                     {formatCents(t.amount_cents)}
                   </td>
                   <td style={{ textAlign: 'right' }}>
-                    <button type="button" onClick={() => deleteTransaction(t.id)} aria-label="Delete transaction">
+                     {t.external_id ? 'Plaid' : <button type="button" onClick={() => deleteTransaction(t.id)} aria-label="Delete transaction">
                       ×
-                    </button>
+                    </button>}
                   </td>
                 </tr>
               ))
