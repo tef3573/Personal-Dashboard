@@ -2009,7 +2009,7 @@ function App() {
                 ← Back to Health Center
               </button>
               {header('HEALTH CENTER · SUBPAGE', 'Food & Nutrition', 'Recipe diary, meal planning, and nutrition logs.')}
-              <FoodNutritionDiary key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
+              <FoodNutritionDiary date={date} key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "16px", alignItems: "stretch" }}>
                 <PcosSymptomBook />
                 <NonScaleVictoriesCard />

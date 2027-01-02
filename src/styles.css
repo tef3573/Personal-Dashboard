@@ -313,62 +313,6 @@ footer { text-align: center; font-size: 10px; letter-spacing: .6px; color: var(-
 footer span { margin: 0 5px; color: var(--olive); }
 
 /* Layered Dark Mode — Cabernet + Espresso + Elderberry + Juniper + Citron + Pistachio + Dusty Rose */
-[data-theme=dark] {
-  --bg: #1b0e13;                 /* Deepest Cabernet-Espresso canvas */
-  --paper: #2a151e;              /* Rich Elderberry card surface */
-  --ink: #f8e9e4;                /* Warm White Sand text */
-  --muted: #cbb2b6;              /* Dusty Rose muted text */
-  --line: #493332;               /* Warm Espresso-Moss hairline */
-  --accent: #e091ac;             /* Soft Raspberry-Rose highlight */
-  --accent-strong: var(--raspberry);
-  --olive: var(--citron);        /* Citron green pops on dark wine */
-  --gold: var(--pistachio);      /* Pistachio highlight */
-  --soft: #3c3a1d;               /* Deep Green tinted surface */
-  --side: #13090d;               /* Darkest Espresso-Black frame */
-  --side-ink: #f5e6e8;
-  --btn-bg: var(--juniper);      /* Juniper green primary buttons */
-  --btn-ink: #f8f9e4;
-  --check-bg: var(--citron);     /* Citron checkmarks */
-  --progress-fill: var(--citron);
-  --hero-bg: linear-gradient(118deg, #2d0615 0%, #44061e 55%, #5c1b3b 100%);
-  --quest-bg: linear-gradient(118deg, #3a3412 0%, #4f521a 60%, #626420 100%);
-  color: var(--ink);
-  background: var(--bg);
-}
-[data-theme=dark] input,
-[data-theme=dark] select,
-[data-theme=dark] textarea {
-  color-scheme: dark;
-  background: #211017;
-  border-color: #53393e;
-}
-[data-theme=dark] .tiny-tag {
-  background: rgba(166, 178, 61, 0.22);
-  color: var(--pistachio);
-}
-[data-theme=dark] .check.checked {
-  color: #1c1e08;
-}
-[data-theme=dark] .week-strip button.active,
-[data-theme=dark] .choice.active,
-[data-theme=dark] .cycle-tabs button.active,
-[data-theme=dark] .filters button.active {
-  background: var(--juniper);
-  color: #f8f9e4;
-  border-color: var(--citron);
-}
-[data-theme=dark] .calendar-day {
-  background: #24131a;
-}
-[data-theme=dark] .calendar-day.active {
-  background: #4f1830;
-  box-shadow: inset 0 0 0 1px var(--citron);
-}
-[data-theme=dark] .sidebar-bottom .zebra {
-  border-color: var(--moss);
-}
-
-/* Responsive Breakpoints */
 @media(max-width:1150px){.sidebar{width:220px;padding-left:14px;padding-right:14px}main{margin-left:220px;width:calc(100% - 220px)}.workspace{padding:27px 24px 15px}.topbar{padding:0 24px}.page-head{align-items:flex-start;flex-direction:column;gap:15px}.dashboard-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.panel{padding:17px}.hero{padding:25px}.quest-grid{grid-template-columns:1fr}}
 @media(max-width:800px){.sidebar{transform:translateX(-100%);transition:transform .2s;width:245px}.sidebar.open{transform:translateX(0)}.overlay{display:block;position:fixed;inset:0;background:#0007;z-index:9}main{margin-left:0;width:100%}.mobile-menu{display:inline-flex}.topbar{height:59px;padding:0 14px;gap:9px}.top-label{font-size:9px;letter-spacing:1px;margin-right:auto}.top-actions{gap:8px}.save-status{font-size:10px}.workspace{padding:20px 16px 12px}.dashboard-grid,.journal-grid,.settings-grid{grid-template-columns:1fr}.hero{min-height:190px;padding:22px}.hero-pattern{width:25%;min-width:65px}.hero h2{font-size:38px}.goal-grid{grid-template-columns:1fr}.goal-card h2{min-height:0}.stat{padding:13px}.stat span{font-size:9px;letter-spacing:.7px}.stat strong{font-size:28px}.stat-grid{gap:7px}.cycle-tabs{grid-template-columns:repeat(2,1fr)}.cycle-panel{align-items:flex-start;flex-direction:column}.score{width:100%}.calendar-day{min-height:62px;padding:6px}.calendar-day strong{font-size:17px}.calendar-day small{font-size:9px}.session{width:100%}.quest-banner{padding:20px;gap:12px}.quest-banner h2{font-size:25px}.quest-banner strong{font-size:30px}.page-head h1{font-size:38px;letter-spacing:-1.5px}.panel{margin-bottom:15px}}
 @media(max-width:420px){.save-status{display:none}.hero-pattern{display:none}.stat strong small{font-size:12px}.stat strong{font-size:26px}.stat span svg{display:none}.hero h2{font-size:34px}.workspace{padding:15px 12px}.top-label{font-size:8px}.entry-form input:not([type=checkbox]){max-width:100%}.quest-banner{align-items:flex-start;flex-direction:column}.calendar-day small{font-size:8px}.week-strip button strong{font-size:19px}.week-strip button span{font-size:9px}.section-head{align-items:flex-start}.task-row{gap:7px}}
@@ -907,4 +851,129 @@ section.mv-notion-card {
   .mv-health-sync-meta {
     grid-template-columns: 1fr;
   }
+}
+
+/* Dark mode · Onyx & Cabernet */
+html[data-theme=dark] {
+  color-scheme: dark;
+  font-family: "DM Sans", Arial, sans-serif;
+  --bg: #121012;
+  --paper: #211c20;
+  --soft: #33292e;
+  --side: #100c0f;
+  --side-ink: #fff2e2;
+  --ink: #f9eee4;
+  --muted: #cbbab7;
+  --line: #493b40;
+  --accent: #f2a8bb;
+  --accent-strong: #ba5074;
+  --olive: #e0bd87;
+  --gold: #edc88c;
+  --citron: #dfb87c;
+  --pistachio: #efd5a6;
+  --btn-bg: #912e52;
+  --btn-ink: #fff7ed;
+  --check-bg: #b9c79e;
+  --progress-fill: #d9b074;
+  --hero-bg: linear-gradient(110deg,#390f23,#681e3a 70%,#481526);
+  --quest-bg: linear-gradient(115deg,#303427,#45452f);
+  --health-surface: var(--paper);
+  --health-inset: #2d2529;
+  --leopard: url("./leopard.svg");
+  background: var(--bg);
+  color: var(--ink);
+}
+html[data-theme=dark] :is(h1,h2,.brand-title,.stat strong) {
+  font-family: "Playfair Display", Georgia, serif;
+}
+html[data-theme=dark] .sidebar { border-right: 1px solid var(--line); }
+html[data-theme=dark] .sidebar-rule { background: linear-gradient(90deg,#b78d5b,transparent); }
+html[data-theme=dark] .nav-item { border-radius: 7px; color: #d9c9c6; }
+html[data-theme=dark] .nav-item:hover { background: var(--soft); color: var(--ink); }
+html[data-theme=dark] .nav-item.selected {
+  background: #592039;
+  color: #fff1da;
+  border-left-color: var(--gold);
+}
+html[data-theme=dark] .sidebar-bottom .zebra {
+  opacity: 1;
+  border: 1px solid #996944;
+  border-radius: 8px;
+  background: linear-gradient(105deg,#36142033,transparent), var(--leopard) center / 143px auto;
+}
+html[data-theme=dark] .topbar { background: #181417; }
+html[data-theme=dark] .save-status:not(.error) i { background: var(--check-bg); }
+html[data-theme=dark] .hero {
+  border: 1px solid #885466;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 5px #350f203b;
+  color: var(--ink);
+}
+html[data-theme=dark] .hero-pattern {
+  background: var(--leopard) center / 162px auto;
+  border: 1px solid #c09259;
+  border-radius: 12px;
+  padding: 10px;
+}
+html[data-theme=dark] .mv-banner-art { opacity: 1; border-radius: 6px; }
+html[data-theme=dark] :is(.panel,.stat,.goal-card,.quest-banner) {
+  border-radius: 13px;
+  box-shadow: 0 4px 16px #0002;
+}
+html[data-theme=dark] .panel { border-top: 1px solid #654958; }
+html[data-theme=dark] .stat { border-top-color: var(--gold) !important; }
+html[data-theme=dark] .stat:nth-child(2) { border-top-color: var(--accent) !important; }
+html[data-theme=dark] .stat:nth-child(3) { border-top-color: var(--check-bg) !important; }
+html[data-theme=dark] :is(input,select,textarea) {
+  background: #191518;
+  border-color: #69545d;
+  color: var(--ink);
+  border-radius: 7px;
+}
+html[data-theme=dark] :is(input,textarea)::placeholder { color: #beacae; opacity: 1; }
+html[data-theme=dark] .tiny-tag { background: #3e3228; color: var(--gold); }
+html[data-theme=dark] .check.checked { color: #151911; }
+html[data-theme=dark] .calendar-day { background: var(--paper); }
+html[data-theme=dark] :is(.calendar-day.active,.week-strip button.active,.choice.active,.cycle-tabs button.active,.filters button.active) {
+  background: #61213c;
+  color: var(--ink);
+  border-color: var(--gold);
+}
+html[data-theme=dark] .primary-btn { border-radius: 7px; }
+html[data-theme=dark] .primary-btn:hover { background: #a33e61; }
+/* Older health cards set their light foreground colors inline. */
+html[data-theme=dark] :is([style*="--health-surface"],.food-diary) {
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+html[data-theme=dark] [style*="--health-surface"] :is(h2,h3,strong,th,td,small,label,input,textarea,select,.food-coverage),
+html[data-theme=dark] [style*="--health-surface"] :is(div,p,span,section)[style*="color:"] {
+  color: var(--ink) !important;
+}
+html[data-theme=dark] [style*="--health-surface"] :is(input,select,textarea) {
+  color-scheme: dark;
+  border-color: #715c65 !important;
+}
+html[data-theme=dark] [style*="--health-surface"] :is([style*="--health-inset"],th,td,.food-totals div) {
+  border-color: #56464c !important;
+}
+html[data-theme=dark] .food-totals div:first-child { background: #64223c; }
+html[data-theme=dark] .food-totals dt { color: var(--gold); }
+@media (max-width:420px) {
+  html[data-theme=dark] .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 10px;
+    background: var(--leopard) center / 128px auto;
+  }
+}
+
+html[data-theme=dark] .dashboard-grid .mv-hydration-card {
+  border-radius: 13px !important;
+}
+html[data-theme=dark] .mv-hydration-card .mv-glass-btn--primary {
+  background: var(--btn-bg) !important;
+  border-color: var(--btn-bg) !important;
+  color: var(--btn-ink) !important;
 }

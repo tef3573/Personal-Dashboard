@@ -1,0 +1,37 @@
+.food-diary, .food-diary h3, .food-diary form :is(input, select) {
+  color: #381423;
+  color-scheme: light;
+}
+.food-diary form { align-items: end; }
+.food-diary form :is(input, select) { width: 100%; min-width: 0; min-height: 40px; }
+.food-diary form input::placeholder { color: #745562; }
+.food-macro { font-size: 0.8rem; font-weight: 600; }
+.food-macro input {
+  display: block;
+  margin-top: 5px;
+  background: var(--health-inset, #fff3e6);
+  border: 1px solid #5c1d3333;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.food-totals {
+  margin: 12px 0 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.food-totals div {
+  background: var(--health-inset, #fff3e6);
+  padding: 14px;
+  border: 1px solid #5c1d3326;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.food-totals div:first-child { background: #701939; color: #fff3e6; }
+.food-totals dt { font-size: 0.85rem; font-weight: 600; }
+.food-totals dd { margin: 6px 0 0; font-size: 1.45rem; font-weight: 700; }
+.food-totals small, .food-totals .food-coverage { font-size: 0.78rem; font-weight: 400; }
+@media (max-width: 800px) {
+  .food-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

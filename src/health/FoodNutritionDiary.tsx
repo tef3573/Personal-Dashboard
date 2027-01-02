@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import './foodSummary.css';
 import React, { useEffect, useMemo, useState } from 'react';
 
 export interface FoodLogEntry {
@@ -50,6 +51,12 @@ function splitCsvLine(line: string): string[] {
   return out;
 }
 
+function grams(value?: string) {
+  if (!value?.trim()) return undefined;
+  const n = Number(value.trim().replace(/g$/i, ''));
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
 function parseMfpCsv(text: string): FoodLogEntry[] {
   const lines = text
     .split(/\r?\n/)
@@ -64,14 +71,16 @@ function parseMfpCsv(text: string): FoodLogEntry[] {
   const idxCal = headers.findIndex((h) => h.includes('calorie') || h.includes('energy'));
   const idxProtein = headers.findIndex((h) => h.includes('protein'));
   const idxCarbs = headers.findIndex((h) => h.includes('carb'));
-  const idxFat = headers.findIndex((h) => h === 'fat' || h.includes('total fat'));
+  const idxFat = headers.findIndex((h) => h === 'fat' || h.startsWith('fat (') || h.includes('total fat'));
 
   const parsed: FoodLogEntry[] = [];
   for (let i = 1; i < lines.length; i++) {
     const cols = splitCsvLine(lines[i]);
     const date = (cols[idxDate] ?? '').slice(0, 10);
     const food = cols[idxFood] ?? '';
-    const rawCal = Number((cols[idxCal] ?? '0').replace(/[^0-9.-]/g, ''));
+    const energy = cols[idxCal]?.replace(/[^0-9.-]/g, '');
+    if (!energy) continue;
+    const rawCal = Number(energy);
     if (!date || !food || Number.isNaN(rawCal)) continue;
 
     parsed.push({
@@ -80,9 +89,9 @@ function parseMfpCsv(text: string): FoodLogEntry[] {
       meal: cols[idxMeal] || 'Meal',
       food,
       calories: Math.round(rawCal),
-      proteinG: idxProtein >= 0 ? Number(cols[idxProtein]) || undefined : undefined,
-      carbsG: idxCarbs >= 0 ? Number(cols[idxCarbs]) || undefined : undefined,
-      fatG: idxFat >= 0 ? Number(cols[idxFat]) || undefined : undefined,
+      proteinG: grams(cols[idxProtein]),
+      carbsG: grams(cols[idxCarbs]),
+      fatG: grams(cols[idxFat]),
       source: 'myfitnesspal_csv',
     });
   }
@@ -90,12 +99,35 @@ function parseMfpCsv(text: string): FoodLogEntry[] {
 }
 
 type Summary = {producer:string; kcal:number|null; protein:number|null; carbs:number|null; fat:number|null};
-export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:string}) {
+const calorieFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const gramFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+
+const macros = { proteinG: 'Protein', carbsG: 'Carbs', fatG: 'Fat' };
+const macroKeys = Object.keys(macros) as (keyof typeof macros)[];
+
+function DailyTotals({ rows }: { rows: FoodLogEntry[] }) {
+  if (!rows.length) return <p>No diary entries for this day.</p>;
+  const energy = rows.reduce((sum, row) => sum + row.calories, 0);
+  return <dl className="food-totals">
+    <div><dt>Calories</dt><dd>{calorieFormat.format(energy)} <small>Cal</small></dd></div>
+    {macroKeys.map(key => {
+      const values = rows.map(row => row[key]).filter((n): n is number => n != null && Number.isFinite(n));
+      const total = values.reduce((sum, n) => sum + n, 0);
+      return <div key={key}>
+        <dt>{macros[key]}</dt>
+        <dd>{values.length ? <>{gramFormat.format(total)} <small>g</small></> : '—'}</dd>
+        {values.length < rows.length && <dd className="food-coverage">{values.length ? `Logged for ${values.length} of ${rows.length} entries` : 'Not logged'}</dd>}
+      </div>;
+    })}
+  </dl>;
+}
+
+export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:string;date:string}) {
   const [summaries,setSummaries] = useState<Summary[]>([]);
   const [syncError,setSyncError] = useState(false);
   const [entries, setEntries] = useState<FoodLogEntry[]>(loadEntries);
   const [status, setStatus] = useState<string>('');
-  const [date, setDate] = useState(() => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10); });
+  const dayEntries = useMemo(() => entries.filter(row => row.date === date), [entries, date]);
   useEffect(()=>{
     setSummaries([]);
     if (!db || !userId) return;
@@ -138,17 +170,23 @@ export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:strin
 
     setEntries((prev) => {
       const seen = new Set(prev.map((x) => x.id));
-      const fresh = imported.filter((x) => !seen.has(x.id));
+      const fresh = imported.filter(x => {
+        if (seen.has(x.id)) return false;
+        seen.add(x.id);
+        return true;
+      });
       setStatus(`Imported ${fresh.length} new rows (${imported.length - fresh.length} duplicates skipped).`);
       return [...fresh, ...prev];
     });
     e.target.value = '';
   }
 
-  function handleAdd(e: React.FormEvent) {
+  function handleAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const fields = new FormData(form);
     const cal = Number(calories);
-    if (!food.trim() || Number.isNaN(cal)) return;
+    if (!date || !food.trim() || !Number.isFinite(cal) || cal < 0) return;
     setEntries((prev) => [
       {
         id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -156,24 +194,24 @@ export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:strin
         meal,
         food: food.trim(),
         calories: Math.round(cal),
+        proteinG: grams(String(fields.get('proteinG') ?? '')),
+        carbsG: grams(String(fields.get('carbsG') ?? '')),
+        fatG: grams(String(fields.get('fatG') ?? '')),
         source: 'manual',
       },
       ...prev,
     ]);
+    for (const key of macroKeys) {
+      const input = form.elements.namedItem(key);
+      if (input instanceof HTMLInputElement) input.value = '';
+    }
     setFood('');
     setCalories('');
   }
 
-  const totalsByDay = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const row of entries) {
-      map.set(row.date, (map.get(row.date) ?? 0) + row.calories);
-    }
-    return Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5);
-  }, [entries]);
-
   return (
     <section
+      className="food-diary"
       aria-label="Food Diary and MyFitnessPal Import"
       style={{
         backgroundColor: 'var(--health-surface, #FDDCBF)',
@@ -190,7 +228,7 @@ export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:strin
             Food &amp; Nutrition · #70
           </div>
           <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '21px', margin: '2px 0 0' }}>
-            Food Diary &amp; MyFitnessPal CSV Import
+            Daily nutrition
           </h3>
         </div>
         <label
@@ -214,11 +252,15 @@ export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:strin
         <p style={{ margin: '0 0 12px', fontSize: '12px', color: '#701939', fontWeight: 600 }}>{status}</p>
       )}
 
+      <div aria-live="polite">
+        <strong>Diary · <time dateTime={date}>{date}</time></strong>
+        <DailyTotals rows={dayEntries} />
+      </div>
       {userId && <div style={{marginBottom:16,color:'#542036'}}>
         <strong>Apple Health · {date}</strong>
         {syncError ? <p>Could not load Apple Health nutrition.</p> : summaries.length===0 ?
           <p>No synced nutrition for this date.</p> : summaries.map((row,i)=>
-          <p key={i}>{row.producer} · {row.kcal?.toFixed(0) ?? '—'} kcal · Protein {row.protein?.toFixed(1) ?? '—'} g · Carbs {row.carbs?.toFixed(1) ?? '—'} g · Fat {row.fat?.toFixed(1) ?? '—'} g</p>)}
+          <p key={i}>{row.producer} · {row.kcal == null ? '—' : calorieFormat.format(row.kcal)} Cal · Protein {row.protein == null ? '—' : gramFormat.format(row.protein)} g · Carbs {row.carbs == null ? '—' : gramFormat.format(row.carbs)} g · Fat {row.fat == null ? '—' : gramFormat.format(row.fat)} g</p>)}
         <small>Shown separately from diary entries to avoid counting the same meals twice.</small>
       </div>}
       <form
@@ -230,7 +272,6 @@ export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:strin
           marginBottom: '14px',
         }}
       >
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
         <select value={meal} onChange={(e) => setMeal(e.target.value)} style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }}>
           <option>Breakfast</option>
           <option>Lunch</option>
@@ -238,24 +279,18 @@ export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:strin
           <option>Snacks</option>
         </select>
         <input type="text" placeholder="Food / meal" value={food} onChange={(e) => setFood(e.target.value)} required style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
-        <input type="number" placeholder="Calories (kcal)" value={calories} onChange={(e) => setCalories(e.target.value)} required style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
-        <button type="submit" style={{ backgroundColor: '#701939', color: '#FFF3E6', border: 'none', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
+        <input type="number" min="0" aria-label="Calories (Cal)" placeholder="Calories (Cal)" value={calories} onChange={(e) => setCalories(e.target.value)} required style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px' }} />
+        {macroKeys.map(key => <label key={key} className="food-macro">
+          {macros[key]} (g)
+          <input name={key} type="number" min="0" step="any" placeholder="Optional" />
+        </label>)}
+        <button disabled={!date} type="submit" style={{ backgroundColor: '#701939', color: '#FFF3E6', border: 'none', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
           + Add Food
         </button>
       </form>
 
-      {totalsByDay.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
-          {totalsByDay.map(([d, kcal]) => (
-            <span key={d} style={{ backgroundColor: 'var(--health-inset, #FFF3E6)', border: '1px solid rgba(92, 29, 51, 0.14)', borderRadius: '999px', padding: '4px 10px', fontSize: '12px' }}>
-              <strong>{d}</strong>: {kcal.toLocaleString()} kcal
-            </span>
-          ))}
-        </div>
-      )}
-
       <div style={{ maxHeight: '220px', overflowY: 'auto', fontSize: '13px' }}>
-        {entries.slice(0, 25).map((row) => (
+        {dayEntries.map((row) => (
           <div
             key={row.id}
             style={{
@@ -271,7 +306,7 @@ export function FoodNutritionDiary({db,userId}:{db?:SupabaseClient;userId?:strin
               <strong>{row.food}</strong>
             </div>
             <div style={{ color: '#5D4E17' }}>
-              {row.calories} kcal · {row.source === 'myfitnesspal_csv' ? 'MFP CSV' : 'Manual'}
+              {calorieFormat.format(row.calories)} Cal · {row.source === 'myfitnesspal_csv' ? 'MFP CSV' : 'Manual'}
             </div>
           </div>
         ))}
