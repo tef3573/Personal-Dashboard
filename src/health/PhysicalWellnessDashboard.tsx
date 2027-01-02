@@ -235,9 +235,11 @@ export function PhysicalWellnessDashboard({
           padding: '16px',
         }}
       >
-        <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>
+        {!hideSyncCard && (
+          <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>
           Recent health readings
         </div>
+        )}
           {events.length > 0 && (
             <button type="button" className="btn" onClick={() => setShowRawTable((v) => !v)}>
               {showRawTable ? 'Hide rows' : 'Show rows'}
