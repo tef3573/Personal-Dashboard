@@ -1346,6 +1346,44 @@ function App() {
                   </button>
                 </form>
               </section>
+              <div style={{ marginTop: '18px' }}>
+                {session && cloudReady && (
+                <section className="panel" aria-label="Apple Health workout credit">
+                  <div className="eyebrow">Apple Health · Cycle {cycle}</div>
+                  <label>Count workouts toward{' '}
+                    <select style={{maxWidth:'100%'}} value={linked?.id ?? ''}
+                      onChange={e => saveWorkoutRule(e.target.value, excluded)}>
+                      <option value="">Off</option>
+                      {activeGoals.map(goal => <optgroup key={goal.id} label={goal.title}>
+                        {goal.tactics.map(t => <option key={t.id} value={t.id}>{t.text}</option>)}
+                      </optgroup>)}
+                    </select>
+                  </label>
+                  {linked && <>
+                    <p className="muted">Each completed Apple Health workout counts once in its recorded week.
+                      Changing the tactic moves credit for this cycle. Manual counts stay separate.</p>
+                    <div role="status">{!healthWeek ? 'Checking workouts…' : healthWeek.failed ?
+                      'Could not refresh workouts. Credit may be out of date.' :
+                      !healthWeek.rows.length ? 'No synced workouts for this week.' : null}</div>
+                    {!!healthWeek?.rows.length && <details>
+                      <summary style={{cursor:'pointer'}}>{credits} of {healthWeek.rows.length} workouts counted · Review</summary>
+                      <p>Uncheck workouts already logged manually. This leaves Apple Health unchanged.</p>
+                      {healthWeek.rows.map(w => <label key={w.record_key} style={{display:'block',paddingBlock:6}}>
+                        <input type="checkbox" checked={!excluded.has(w.record_key)} onChange={e => {
+                          const next = new Set(excluded);
+                          if (e.target.checked) next.delete(w.record_key);
+                          else next.add(w.record_key);
+                          saveWorkoutRule(linkedId, next);
+                        }} /> {fmt(w.local_day, {weekday:'short',month:'short',day:'numeric'})} ·{' '}
+                        {w.label.replace(/([a-z])([A-Z])/g, '$1 $2')} ·{' '}
+                        {new Date(w.starts_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+                        {w.duration_seconds != null && ' · ' + Math.round(w.duration_seconds / 60) + ' min'}
+                      </label>)}
+                    </details>}
+                  </>}
+                </section>
+              )}
+              </div>
             </>
           )}
           {page === 'goals' && (
@@ -1416,42 +1454,6 @@ function App() {
                   </small>
                 </div>
               </section>
-              {session && cloudReady && (
-                <section className="panel" aria-label="Apple Health workout credit">
-                  <div className="eyebrow">Apple Health · Cycle {cycle}</div>
-                  <label>Count workouts toward{' '}
-                    <select style={{maxWidth:'100%'}} value={linked?.id ?? ''}
-                      onChange={e => saveWorkoutRule(e.target.value, excluded)}>
-                      <option value="">Off</option>
-                      {activeGoals.map(goal => <optgroup key={goal.id} label={goal.title}>
-                        {goal.tactics.map(t => <option key={t.id} value={t.id}>{t.text}</option>)}
-                      </optgroup>)}
-                    </select>
-                  </label>
-                  {linked && <>
-                    <p className="muted">Each completed Apple Health workout counts once in its recorded week.
-                      Changing the tactic moves credit for this cycle. Manual counts stay separate.</p>
-                    <div role="status">{!healthWeek ? 'Checking workouts…' : healthWeek.failed ?
-                      'Could not refresh workouts. Credit may be out of date.' :
-                      !healthWeek.rows.length ? 'No synced workouts for this week.' : null}</div>
-                    {!!healthWeek?.rows.length && <details>
-                      <summary style={{cursor:'pointer'}}>{credits} of {healthWeek.rows.length} workouts counted · Review</summary>
-                      <p>Uncheck workouts already logged manually. This leaves Apple Health unchanged.</p>
-                      {healthWeek.rows.map(w => <label key={w.record_key} style={{display:'block',paddingBlock:6}}>
-                        <input type="checkbox" checked={!excluded.has(w.record_key)} onChange={e => {
-                          const next = new Set(excluded);
-                          if (e.target.checked) next.delete(w.record_key);
-                          else next.add(w.record_key);
-                          saveWorkoutRule(linkedId, next);
-                        }} /> {fmt(w.local_day, {weekday:'short',month:'short',day:'numeric'})} ·{' '}
-                        {w.label.replace(/([a-z])([A-Z])/g, '$1 $2')} ·{' '}
-                        {new Date(w.starts_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
-                        {w.duration_seconds != null && ' · ' + Math.round(w.duration_seconds / 60) + ' min'}
-                      </label>)}
-                    </details>}
-                  </>}
-                </section>
-              )}
               <div className="goal-grid">
                 {activeGoals.map((g, idx) => (
                   <section
