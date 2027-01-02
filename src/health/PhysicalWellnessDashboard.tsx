@@ -201,7 +201,7 @@ export function PhysicalWellnessDashboard({
     <section
       aria-label="Physical Wellness Dashboard"
       style={{
-        backgroundColor: 'var(--bg-card, #1c0912)',
+        backgroundColor: 'var(--health-surface, #2a0d19)',
         border: '1px solid rgba(255, 255, 255, 0.14)',
         borderLeft: '4px solid #5c1d33',
         borderRadius: '14px',
