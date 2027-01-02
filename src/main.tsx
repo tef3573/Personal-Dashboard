@@ -2206,7 +2206,7 @@ function App() {
                   marginTop: '20px',
                 }}
               >
-                null
+                {/* placeholder removed */}
               </div>
             </>
           )}

@@ -1019,3 +1019,27 @@ html[data-theme=dark] .mv-hydration-card .mv-glass-btn--primary {
   border-color: var(--btn-bg) !important;
   color: var(--btn-ink) !important;
 }
+
+/* === HEALTH CENTER CONTRAST & ALIGNMENT FIX == */
+html[data-theme=dark] section[aria-label="Physical Wellness Dashboard"],
+html[data-theme=dark] section[aria-label="Physical Wellness Dashboard"] :is(div, p, span, th, td, label, button) {
+  color: var(--ink);
+}
+html[data-theme=dark] section[aria-label="Physical Wellness Dashboard"] .muted,
+html[data-theme=dark] section[aria-label="Physical Wellness Dashboard"] .mv-health-sync-note,
+html[data-theme=dark] section[aria-label="Physical Wellness Dashboard"] .mv-health-sync-label {
+  color: var(--muted);
+}
+.mv-health-sync-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mv-health-sync-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
