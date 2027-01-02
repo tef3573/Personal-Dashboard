@@ -170,7 +170,7 @@ export function PhysicalWellnessDashboard({
                 {formatMetric(ev)}
               </div>
               <div style={{ fontSize: '11px', color: '#5c1d33', marginTop: '6px' }}>
-                {ev ? formatProvenanceBadge(sourceLabel, ev.alternate_sources) : 'Awaiting sync'}
+                {ev ? formatProvenanceBadge(sourceLabel, ev.alternate_sources) : 'Awaiting sync · No Apple Health reading yet'}
               </div>
             </div>
           );
