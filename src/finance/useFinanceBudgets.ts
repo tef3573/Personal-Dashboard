@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BudgetProgressRow, FinBudget } from './budgetTypes';
 import { toMonthStart } from './budgetTypes';
-import type { FinCategory, FinTransaction } from './types';
+import { useFinanceLedger } from './useFinanceLedger';
+import { cashFlow } from './insights';
 
 const BUDGETS_STORAGE_KEY = 'mv_fin_budgets_v1';
-const LEDGER_STORAGE_KEY = 'mv_fin_ledger_v1';
+
 
 function loadBudgets(): FinBudget[] {
   try {
@@ -16,22 +17,6 @@ function loadBudgets(): FinBudget[] {
   return [];
 }
 
-function loadLedgerSnapshot(): { categories: FinCategory[]; transactions: FinTransaction[] } {
-  try {
-    const raw = localStorage.getItem(LEDGER_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as { categories?: FinCategory[]; transactions?: FinTransaction[] };
-      return {
-        categories: parsed.categories ?? [],
-        transactions: parsed.transactions ?? [],
-      };
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return { categories: [], transactions: [] };
-}
-
 function previousMonthStart(monthStart: string): string {
   const [y, m] = monthStart.split('-').map(Number);
   const d = new Date(Date.UTC(y, (m || 1) - 2, 1));
@@ -40,7 +25,7 @@ function previousMonthStart(monthStart: string): string {
 
 export function useFinanceBudgets(activeMonthYm: string) {
   const [budgets, setBudgets] = useState<FinBudget[]>(() => loadBudgets());
-  const [ledger, setLedger] = useState(() => loadLedgerSnapshot());
+  const ledger = useFinanceLedger();
 
   useEffect(() => {
     try {
@@ -50,17 +35,13 @@ export function useFinanceBudgets(activeMonthYm: string) {
     }
   }, [budgets]);
 
-  const refreshLedger = useCallback(() => {
-    setLedger(loadLedgerSnapshot());
-  }, []);
-
   const expenseCategories = useMemo(
     () => ledger.categories.filter((c) => c.kind === 'expense' || c.kind === 'savings'),
     [ledger.categories]
   );
 
   const upsertBudget = useCallback((input: Omit<FinBudget, 'id'>) => {
-    const monthStart = toMonthStart(input.budget_month);
+    const monthStart = toMonthStart(input.budget_month.slice(0,7));
     const limitCents = Math.max(0, Math.round(input.limit_cents));
 
     setBudgets((prev) => {
@@ -92,20 +73,13 @@ export function useFinanceBudgets(activeMonthYm: string) {
 
     const categoryMap = new Map(ledger.categories.map((c) => [c.id, c.name]));
 
-    const spentByCategoryMonth = (categoryId: string, ym: string) =>
-      ledger.transactions
-        .filter(
-          (t) =>
-            t.category_id === categoryId &&
-            t.txn_date.startsWith(ym) &&
-            (t.txn_type === 'expense' || t.amount_cents < 0)
-        )
-        .reduce((sum, t) => sum + Math.abs(t.amount_cents), 0);
+    const current = cashFlow(ledger.transactions.filter(t=>t.txn_date.startsWith(ymPrefix)));
+    const prior = cashFlow(ledger.transactions.filter(t=>t.txn_date.startsWith(prevYmPrefix)));
 
     return budgets
       .filter((b) => b.budget_month === monthStart)
       .map((budget) => {
-        const spentCents = spentByCategoryMonth(budget.category_id, ymPrefix);
+        const spentCents = current.spending.get(budget.category_id) ?? 0;
         let rolloverInCents = 0;
 
         if (budget.rollover) {
@@ -113,7 +87,7 @@ export function useFinanceBudgets(activeMonthYm: string) {
             (b) => b.category_id === budget.category_id && b.budget_month === prevMonthStart
           );
           if (prevBudget) {
-            const prevSpent = spentByCategoryMonth(budget.category_id, prevYmPrefix);
+            const prevSpent = prior.spending.get(budget.category_id) ?? 0;
             rolloverInCents = Math.max(0, prevBudget.limit_cents - prevSpent);
           }
         }
@@ -138,12 +112,14 @@ export function useFinanceBudgets(activeMonthYm: string) {
   const totals = useMemo(() => {
     const budgetedCents = progressRows.reduce((s, r) => s + r.effectiveLimitCents, 0);
     const spentCents = progressRows.reduce((s, r) => s + r.spentCents, 0);
+    const allSpent = cashFlow(ledger.transactions.filter(t=>t.txn_date.startsWith(activeMonthYm))).expenseCents;
     return {
+      outside: allSpent - spentCents,
       budgetedCents,
       spentCents,
       remainingCents: budgetedCents - spentCents,
     };
-  }, [progressRows]);
+  }, [progressRows, ledger.transactions, activeMonthYm]);
 
   return {
     expenseCategories,
@@ -151,6 +127,6 @@ export function useFinanceBudgets(activeMonthYm: string) {
     totals,
     upsertBudget,
     deleteBudget,
-    refreshLedger,
+
   };
 }

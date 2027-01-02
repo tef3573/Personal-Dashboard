@@ -1,12 +1,13 @@
+import { localDay } from './insights';
 import React, { useEffect, useState } from 'react';
 import { toMonthStart } from './budgetTypes';
 import { dollarsToCents, formatCents } from './types';
 import { useFinanceBudgets } from './useFinanceBudgets';
 
 export const MonthlyBudgetTracker: React.FC = () => {
-  const todayYm = new Date().toISOString().slice(0, 7);
+  const todayYm = localDay().slice(0, 7);
   const [monthYm, setMonthYm] = useState(todayYm);
-  const { expenseCategories, progressRows, totals, upsertBudget, deleteBudget, refreshLedger } =
+  const { expenseCategories, progressRows, totals, upsertBudget, deleteBudget } =
     useFinanceBudgets(monthYm);
 
   const [categoryId, setCategoryId] = useState('');
@@ -40,18 +41,15 @@ export const MonthlyBudgetTracker: React.FC = () => {
       <div className="mv-card-header">
         <div>
           <h2 id="fin-budgets-heading">Monthly Budgets</h2>
-          <p className="mv-muted">Set category limits, rollovers, and track spend (#108)</p>
+          <p className="mv-muted">Posted spending updates automatically. Category limits are saved in this browser.</p>
         </div>
         <div className="mv-row">
           <input
             type="month"
             value={monthYm}
-            onChange={(e) => setMonthYm(e.target.value)}
-            aria-label="Budget month"
+            onChange={(e) => setMonthYm(e.target.value || todayYm)}
+            aria-label="Budget month" required
           />
-          <button type="button" onClick={refreshLedger}>
-            Sync Ledger
-          </button>
         </div>
       </div>
 
@@ -61,7 +59,7 @@ export const MonthlyBudgetTracker: React.FC = () => {
           <strong>{formatCents(totals.budgetedCents)}</strong>
         </div>
         <div className="mv-stat">
-          <span className="mv-muted">Spent</span>
+          <span className="mv-muted">Spent within categories with limits</span>
           <strong>{formatCents(totals.spentCents)}</strong>
         </div>
         <div className="mv-stat">
@@ -70,6 +68,7 @@ export const MonthlyBudgetTracker: React.FC = () => {
         </div>
       </div>
 
+      <p>Spending without a category limit · <strong>{formatCents(totals.outside)}</strong></p>
       <form onSubmit={handleSubmit} className="mv-form-grid" style={{ marginBottom: '1.25rem' }}>
         <select
           value={categoryId}
@@ -110,7 +109,7 @@ export const MonthlyBudgetTracker: React.FC = () => {
             <tr>
               <th>Category</th>
               <th style={{ textAlign: 'right' }}>Limit</th>
-              <th style={{ textAlign: 'right' }}>Spent</th>
+              <th style={{ textAlign: 'right' }}>Spent within categories with limits</th>
               <th style={{ textAlign: 'right' }}>Remaining</th>
               <th>Usage</th>
               <th />

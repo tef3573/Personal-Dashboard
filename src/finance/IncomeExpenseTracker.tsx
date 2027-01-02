@@ -1,11 +1,12 @@
+import { cashFlow, localDay } from './insights';
 import React, { useMemo, useState } from 'react';
 import { dollarsToCents, formatCents, type FinTxnType } from './types';
 import { useFinanceLedger } from './useFinanceLedger';
 
 export const IncomeExpenseTracker: React.FC = () => {
-  const { accounts, manualAccounts, categories, transactions, addTransaction, deleteTransaction } = useFinanceLedger();
+  const { accounts, manualAccounts, categorize, overrides, error, categories, transactions, addTransaction, deleteTransaction } = useFinanceLedger();
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const [monthFilter, setMonthFilter] = useState<string>(today.slice(0, 7));
   const [typeFilter, setTypeFilter] = useState<'all' | FinTxnType>('all');
   const [search, setSearch] = useState('');
@@ -32,18 +33,7 @@ export const IncomeExpenseTracker: React.FC = () => {
     });
   }, [transactions, monthFilter, typeFilter, search]);
 
-  const summary = useMemo(() => {
-    let incomeCents = 0;
-    let expenseCents = 0;
-    for (const t of filteredTxns) {
-      if (t.txn_type === 'income' || t.amount_cents > 0) {
-        incomeCents += Math.abs(t.amount_cents);
-      } else if (t.txn_type === 'expense' || t.amount_cents < 0) {
-        expenseCents += Math.abs(t.amount_cents);
-      }
-    }
-    return { incomeCents, expenseCents, netCents: incomeCents - expenseCents };
-  }, [filteredTxns]);
+  const summary = cashFlow(filteredTxns);
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
   const accountMap = useMemo(() => new Map(accounts.map((a) => [a.id, a.name])), [accounts]);
@@ -73,7 +63,7 @@ export const IncomeExpenseTracker: React.FC = () => {
       <div className="mv-card-header">
         <div>
           <h2 id="fin-ledger-heading">Income &amp; Expense Ledger</h2>
-          <p className="mv-muted">Track inflows, outflows, and pending items (#107)</p>
+          <p className="mv-muted">Totals exclude pending entries and transfers. Adjust Plaid categories here. Corrections stay in this browser.</p>
         </div>
         <div className="mv-row">
           <input
@@ -102,9 +92,10 @@ export const IncomeExpenseTracker: React.FC = () => {
         </div>
       </div>
 
+      {error && <p role="alert">{error}</p>}
       <div className="mv-grid-3" style={{ marginBottom: '1rem' }}>
         <div className="mv-stat">
-          <span className="mv-muted">Income</span>
+          <span className="mv-muted">Inflows</span>
           <strong>{formatCents(summary.incomeCents)}</strong>
         </div>
         <div className="mv-stat">
@@ -199,7 +190,14 @@ export const IncomeExpenseTracker: React.FC = () => {
                     {t.merchant || t.description || '—'}
                     {t.is_pending ? <span className="mv-badge">Pending</span> : null}
                   </td>
-                  <td>{t.category_id ? categoryMap.get(t.category_id) ?? '—' : '—'}</td>
+                  <td>{t.external_id ? (
+                    <select aria-label={'Category for ' + (t.merchant || t.txn_date)}
+                      value={overrides[t.id] || ''} onChange={e=>categorize(t.id,e.target.value)}>
+                      <option value="">{overrides[t.id] ? 'Reset to automatic' : 'Auto · ' + (categoryMap.get(t.category_id || '') || 'Uncategorized')}</option>
+                      {categories.filter(c=>c.kind==='transfer' || (t.amount_cents < 0 ? c.kind==='expense' : c.kind==='income'))
+                        .map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  ) : t.category_id ? categoryMap.get(t.category_id) ?? '—' : '—'}</td>
                   <td>{accountMap.get(t.account_id) ?? '—'}</td>
                   <td>{t.txn_type}</td>
                   <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>

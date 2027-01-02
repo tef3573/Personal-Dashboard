@@ -181,3 +181,31 @@
   background: rgba(156, 74, 94, 0.25);
   color: #f5c6d0;
 }
+
+.fin-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 320px),1fr));
+  gap: 1rem 2rem;
+}
+.fin-line {
+  display: grid;
+  grid-template-columns: minmax(5rem, 35%) 1fr auto;
+  align-items: center;
+  gap: .75rem;
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+  padding: .55rem 0;
+  overflow-wrap: anywhere;
+}
+.fin-track, .fin-track > span {
+  display: block;
+  height: .5rem;
+  border-radius: .5rem;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.fin-track > span { background: #cb718d; }
+.fin-columns > div + div .fin-track > span { background: #bd934d; }
+.fin-overview .mv-stat { border-top: 3px solid #bd934d; }
+.fin-overview .mv-stat:nth-child(2) { border-color: #cb718d; }
+.fin-overview .mv-stat:last-child { border-color: #93a86f; }
+.mv-page .mv-card, .mv-page .mv-stack { min-width: 0; }

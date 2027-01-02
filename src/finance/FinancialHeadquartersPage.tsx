@@ -1,3 +1,4 @@
+import { FinanceOverview, LedgerProvider } from './FinanceOverview';
 import './finance.css';
 import React, { useState } from 'react';
 import { DebtAndTermsTracker } from './DebtAndTermsTracker';
@@ -86,17 +87,12 @@ export const FinancialHeadquartersPage: React.FC = () => {
       </header>
       {warning && <p role="alert">{warning}</p>}
       <PlaidData.Provider value={bank}>
+      <LedgerProvider>
 
       {tab === 'overview' && (
         <div className="mv-stack">
-          <NetWorthDashboard />
-          <IncomeExpenseTracker />
+          <FinanceOverview />
           <MonthlyBudgetTracker />
-          <DebtAndTermsTracker />
-          <SavingsGoalsTracker />
-          <HoldingsTracker />
-          <IncomePlansTracker />
-          <QuarterlyReviewsTracker />
         </div>
       )}
       {tab === 'net-worth' && <NetWorthDashboard />}
@@ -111,6 +107,7 @@ export const FinancialHeadquartersPage: React.FC = () => {
           <QuarterlyReviewsTracker />
         </div>
       )}
+      </LedgerProvider>
       </PlaidData.Provider>
     </div>
   );

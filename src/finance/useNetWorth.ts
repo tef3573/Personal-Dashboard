@@ -1,10 +1,10 @@
+import { useFinanceLedger } from './useFinanceLedger';
 import { useContext } from 'react';
 import { PlaidData } from './plaidData';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FinBalanceSnapshot, NetWorthSummary } from './netWorthTypes';
 import type { FinAccount, FinAccountType, FinOwnership } from './types';
 
-const LEDGER_STORAGE_KEY = 'mv_fin_ledger_v1';
 const SNAPSHOTS_STORAGE_KEY = 'mv_fin_snapshots_v1';
 
 const LIABILITY_TYPES = new Set<FinAccountType>([
@@ -13,31 +13,6 @@ const LIABILITY_TYPES = new Set<FinAccountType>([
   'auto_loan',
   'other_liability',
 ]);
-
-function loadAccounts(): FinAccount[] {
-  try {
-    const raw = localStorage.getItem(LEDGER_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as { accounts?: FinAccount[] };
-      if (parsed.accounts && parsed.accounts.length > 0) return parsed.accounts;
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return [
-    {
-      id: 'local-checking',
-      name: 'Main Checking',
-      institution: 'Primary Bank',
-      account_type: 'checking',
-      is_liability: false,
-      ownership: 'personal',
-      currency: 'USD',
-      current_balance_cents: 0,
-      is_active: true,
-    },
-  ];
-}
 
 function loadSnapshots(): FinBalanceSnapshot[] {
   try {
@@ -49,16 +24,6 @@ function loadSnapshots(): FinBalanceSnapshot[] {
   return [];
 }
 
-function saveAccountsToLedger(accounts: FinAccount[]) {
-  try {
-    const raw = localStorage.getItem(LEDGER_STORAGE_KEY);
-    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify({ ...parsed, accounts }));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export interface UpsertAccountInput {
   name: string;
   institution?: string;
@@ -68,12 +33,8 @@ export interface UpsertAccountInput {
 }
 
 export function useNetWorth() {
-  const [accounts, setAccounts] = useState<FinAccount[]>(() => loadAccounts());
+  const { manualAccounts: accounts, setAccounts, accounts: allAccounts } = useFinanceLedger();
   const [snapshots, setSnapshots] = useState<FinBalanceSnapshot[]>(() => loadSnapshots());
-
-  useEffect(() => {
-    saveAccountsToLedger(accounts);
-  }, [accounts]);
 
   useEffect(() => {
     try {
@@ -156,7 +117,7 @@ export function useNetWorth() {
   );
 
   const bank = useContext(PlaidData);
-  const allAccounts = useMemo(() => [...accounts, ...bank.accounts], [accounts, bank]);
+
   const summary = useMemo<NetWorthSummary>(() => {
     let personalAssetsCents = 0;
     let personalLiabilitiesCents = 0;
@@ -168,7 +129,7 @@ export function useNetWorth() {
         custodialTotalCents += a.current_balance_cents;
         continue;
       }
-      if (a.is_liability || LIABILITY_TYPES.has(a.account_type) || a.current_balance_cents < 0) {
+      if (a.current_balance_cents < 0) {
         personalLiabilitiesCents += Math.abs(a.current_balance_cents);
       } else {
         personalAssetsCents += a.current_balance_cents;

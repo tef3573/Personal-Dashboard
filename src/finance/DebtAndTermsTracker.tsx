@@ -1,3 +1,4 @@
+import { debtTotals } from './insights';
 import React, { useMemo, useState } from 'react';
 import { formatBps, percentToBps } from './accountTermsTypes';
 import { dollarsToCents, formatCents } from './types';
@@ -6,6 +7,7 @@ import { useNetWorth } from './useNetWorth';
 
 export const DebtAndTermsTracker: React.FC = () => {
   const { accounts } = useNetWorth();
+  const debt = debtTotals(accounts);
   const { getTerms, upsertTerms } = useAccountTerms();
 
   const liabilityAccounts = useMemo(
@@ -62,11 +64,16 @@ export const DebtAndTermsTracker: React.FC = () => {
     <section className="mv-card" aria-labelledby="fin-debt-heading">
       <div className="mv-card-header">
         <div>
-          <h2 id="fin-debt-heading">Credit Cards &amp; Student Loans</h2>
-          <p className="mv-muted">APR, utilization, due dates, and payoff terms (#110–#112)</p>
+          <h2 id="fin-debt-heading">Credit cards &amp; loans</h2>
+          <p className="mv-muted">Balances update from linked accounts. Enter APR, limits and payment terms manually.</p>
         </div>
       </div>
 
+      <div className="mv-grid-3" style={{marginBottom:'1rem'}}>
+        <div className="mv-stat">Personal debt<strong>{formatCents(debt.total)}</strong></div>
+        <div className="mv-stat">Credit cards<strong>{formatCents(debt.cards)}</strong></div>
+        <div className="mv-stat">Other debt<strong>{formatCents(debt.other)}</strong></div>
+      </div>
       {liabilityAccounts.length === 0 ? (
         <p className="mv-muted">
           Add a credit card or student loan in <strong>Net Worth</strong> to attach APR and payoff terms.
@@ -159,7 +166,7 @@ export const DebtAndTermsTracker: React.FC = () => {
               <tbody>
                 {liabilityAccounts.map((a) => {
                   const t = getTerms(a.id);
-                  const balanceAbs = Math.abs(a.current_balance_cents);
+                  const balanceAbs = Math.max(0,-a.current_balance_cents);
                   const utilPct =
                     t?.credit_limit_cents && t.credit_limit_cents > 0
                       ? `${Math.round((balanceAbs / t.credit_limit_cents) * 100)}%`

@@ -1,6 +1,6 @@
-import { useContext } from 'react';
+import { classify, extraCategories } from './insights';
+import { createContext, useContext, useMemo, useCallback, useEffect, useState } from 'react';
 import { PlaidData } from './plaidData';
-import { useCallback, useEffect, useState } from 'react';
 import type { FinAccount, FinCategory, FinTransaction, FinTxnType } from './types';
 
 const STORAGE_KEY = 'mv_fin_ledger_v1';
@@ -39,7 +39,14 @@ interface PersistedState {
 function loadLocal(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as PersistedState;
+    if (raw) {
+      const saved = JSON.parse(raw);
+      return {
+        accounts: saved.accounts ?? DEFAULT_ACCOUNTS,
+        transactions: saved.transactions ?? [],
+        categories: saved.categories ?? DEFAULT_CATEGORIES.map((c,i)=>({...c,id:'cat-'+(i+1)})),
+      };
+    }
   } catch {
     // ignore storage errors
   }
@@ -62,7 +69,7 @@ export interface NewTransactionInput {
   notes?: string;
 }
 
-export function useFinanceLedger() {
+export function useLedgerState() {
   const [state, setState] = useState<PersistedState>(() => loadLocal());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -147,11 +154,30 @@ export function useFinanceLedger() {
   }, []);
 
   const bank = useContext(PlaidData);
+  const setAccounts = useCallback((change: (accounts:FinAccount[])=>FinAccount[]) => {
+    setState(prev=>({...prev, accounts:change(prev.accounts)}));
+  }, []);
+  const [overrides,setOverrides] = useState<Record<string,string>>(()=>{
+    try { return JSON.parse(localStorage.getItem('mv_fin_labels_v1') || '{}') ?? {}; }
+    catch { return {}; }
+  });
+  function categorize(id:string, value:string) {
+    const next = {...overrides};
+    if (value) next[id]=value;
+    else delete next[id];
+    setOverrides(next);
+    try { localStorage.setItem('mv_fin_labels_v1',JSON.stringify(next)); }
+    catch { setError('Category changes will only last for this session.'); }
+  }
+  const accounts = useMemo(()=>[...state.accounts,...bank.accounts],[state.accounts,bank.accounts]);
+  const categories = useMemo(()=>[...state.categories,...extraCategories],[state.categories]);
+  const transactions = useMemo(()=>{
+    const liabilities = new Set(bank.accounts.filter(a=>a.is_liability).map(a=>a.id));
+    const synced = bank.transactions.map(t=>classify(t,liabilities.has(t.account_id),categories,overrides[t.id]));
+    return [...state.transactions,...synced].sort((a,b)=>b.txn_date.localeCompare(a.txn_date));
+  },[state.transactions,bank,categories,overrides]);
   return {
-    manualAccounts: state.accounts,
-    accounts: [...state.accounts, ...bank.accounts],
-    categories: state.categories,
-    transactions: [...state.transactions, ...bank.transactions].sort((a,b) => b.txn_date.localeCompare(a.txn_date)),
+    manualAccounts: state.accounts, accounts, categories, transactions, setAccounts, categorize, overrides,
     loading,
     error,
     addTransaction,
@@ -159,4 +185,11 @@ export function useFinanceLedger() {
     addCategory,
     refresh,
   };
+}
+
+export const LedgerContext = createContext<ReturnType<typeof useLedgerState> | null>(null);
+export function useFinanceLedger() {
+  const ledger = useContext(LedgerContext);
+  if (!ledger) throw new Error('Finance ledger provider missing');
+  return ledger;
 }
