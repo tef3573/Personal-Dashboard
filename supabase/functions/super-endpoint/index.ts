@@ -5,10 +5,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const PLAID_BASE =
-  Deno.env.get('PLAID_ENV') === 'production'
-    ? 'https://production.plaid.com'
-    : 'https://sandbox.plaid.com';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -38,16 +34,22 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = body.action as 'create_link_token' | 'exchange_token' | 'sync';
 
-    const client_id = Deno.env.get('PLAID_CLIENT_ID')!;
-    const secret = Deno.env.get('PLAID_SECRET')!;
+    const client_id = Deno.env.get('PLAID_CLIENT_ID')?.trim();
+    const secret = Deno.env.get('PLAID_SECRET')?.trim();
     const admin = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
-    if (!client_id || !secret || !['production','sandbox'].includes(Deno.env.get('PLAID_ENV') ?? '')) {
-      return json({ error: 'Check the Plaid credentials and PLAID_ENV in Supabase.' }, 503);
+    const environment = Deno.env.get('PLAID_ENV')?.trim().toLowerCase();
+    const missing = [!client_id && 'PLAID_CLIENT_ID', !secret && 'PLAID_SECRET', !environment && 'PLAID_ENV'].filter(Boolean);
+    if (missing.length) {
+      return json({ error: 'Missing or empty Supabase secrets: ' + missing.join(', ') }, 503);
     }
+    if (environment !== 'production' && environment !== 'sandbox') {
+      return json({ error: 'Invalid PLAID_ENV. For real accounts enter only production in the Supabase Value field, without quotes.' }, 503);
+    }
+    const PLAID_BASE = environment === 'production' ? 'https://production.plaid.com' : 'https://sandbox.plaid.com';
 
     async function plaid(path: string, payload: Record<string, unknown>) {
       const r = await fetch(PLAID_BASE + path, {
@@ -79,7 +81,7 @@ Deno.serve(async (req) => {
         user: { client_user_id: user.id }, client_name: 'Master Vision OS',
         products: ['transactions'], country_codes: ['US'], language: 'en',
       });
-      return json({ link_token: data.link_token, environment: Deno.env.get('PLAID_ENV') });
+      return json({ link_token: data.link_token, environment });
     }
 
     if (action === 'exchange_token') {
