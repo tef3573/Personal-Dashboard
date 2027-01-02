@@ -3,6 +3,7 @@ import { useHabitCredit } from './health/useHabitCredit';
 import { movementTactic, weeklyCount, type WorkoutRule } from './health/workoutCredit';
 import { useWorkoutCredit } from './health/useWorkoutCredit';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
+import FitnessRoutine from './health/FitnessRoutine';
 import { FinancialHeadquartersPage } from './finance/FinancialHeadquartersPage';
 import { WorkoutTracker } from './health/WorkoutTracker';
 import { SleepRecoveryTracker } from './health/SleepRecoveryTracker';
@@ -71,7 +72,8 @@ type Data = {
   theme: string;
   cycleStart: string;
   workoutRules?: Record<number, WorkoutRule>;
-};
+}
+  { id: 'fitness', label: 'Fitness Routine' },;
 
 const KEY = 'master-vision-os-v1';
 const uid = () => crypto.randomUUID?.() ?? Math.random().toString(36).slice(2);
@@ -361,6 +363,7 @@ const notionSources: { id: 'master-tasks' | 'uni-tasks' | 'exams'; label: string
 const emptyJournal: Journal = { mood: '', capacity: '', note: '' };
 
 function App() {
+  const [prefillWorkout, setPrefillWorkout] = useState<{ exercise: string; sets: number; reps: number; weight: number; unit: 'lb' | 'kg' } | null>(null);
   const [data, setData] = useState<Data>(load);
   const [page, setPage] = useState('today');
   const [healthSubpage, setHealthSubpage] = useState<'center' | 'food'>('center');
@@ -2173,7 +2176,16 @@ function App() {
                 }}
               >
                 {/* placeholder removed */}
-              </div>
+              
+          {page === 'fitness' && (
+            <FitnessRoutine
+              onSendToWorkoutLog={(ex) => {
+                setPrefillWorkout(ex);
+                navigate('health');
+              }}
+              onGoToHealthCenter={() => navigate('health')}
+            />
+          )}</div>
             </>
           )}
 
