@@ -1,3 +1,5 @@
+import { completed, toggleDay, withHealthHabits, type HabitSettings } from './health/habitCredit';
+import { useHabitCredit } from './health/useHabitCredit';
 import { movementTactic, weeklyCount, type WorkoutRule } from './health/workoutCredit';
 import { useWorkoutCredit } from './health/useWorkoutCredit';
 import { PhysicalWellnessDashboard } from './health/PhysicalWellnessDashboard';
@@ -40,7 +42,7 @@ import './styles.css';
 import './porcelain.css';
 
 type Task = { id: string; text: string; date: string; done: boolean; priority: boolean; time: string };
-type Habit = { id: string; text: string; area: string; days: string[] };
+type Habit = { skippedHealthDays?: string[]; id: string; text: string; area: string; days: string[] };
 type Tactic = { id: string; text: string; target: number; logs: Record<string, number> };
 type Goal = { id: string; area: string; title: string; cycle: number; tactics: Tactic[] };
 type Quest = { id: string; text: string; category: string; done: boolean };
@@ -59,6 +61,7 @@ type NotionItem = {
 type Data = {
   tasks: Task[];
   habits: Habit[];
+  healthHabits?: HabitSettings;
   goals: Goal[];
   quests: Quest[];
   soloDates: SoloDate[];
@@ -264,7 +267,9 @@ function validData(value: unknown): value is Data {
         typeof h.text === 'string' &&
         typeof h.area === 'string' &&
         Array.isArray(h.days) &&
-        h.days.every((v) => typeof v === 'string')
+        h.days.every((v) => typeof v === 'string') &&
+        (h.skippedHealthDays === undefined || (Array.isArray(h.skippedHealthDays) &&
+          h.skippedHealthDays.every((v) => typeof v === 'string')))
     ) &&
     Array.isArray(d.goals) &&
     d.goals.every(
@@ -312,6 +317,7 @@ function validData(value: unknown): value is Data {
 function normalizeData(d: Data): Data {
   return {
     ...d,
+    ...withHealthHabits(d.habits, d.healthHabits),
     soloDates: Array.isArray(d.soloDates) ? d.soloDates : defaultSoloDates(),
   };
 }
@@ -324,7 +330,7 @@ function load(): Data {
       if (validData(v)) return normalizeData(v);
     }
   } catch {}
-  return seed();
+  return normalizeData(seed());
 }
 
 const nav = [
@@ -608,6 +614,11 @@ function App() {
   const wk = shift(cycleDate, (week - 1) * 7);
   const activeGoals = data.goals.filter((g) => g.cycle === cycle);
   const tactics = activeGoals.flatMap((g) => g.tactics);
+  const links = data.healthHabits;
+  const showHabits = page === 'today' || page === 'habits';
+  const habitWeek = useHabitCredit(supabase,
+    showHabits && cloudReady && (links?.sleep || links?.movement) ? session?.user.id : undefined,
+    date ? weekStart(date) : '', shift);
   const rule = data.workoutRules?.[cycle];
   const defaultId = activeGoals.find(g => g.area === 'Physical Health')?.tactics.find(t => t.text === movementTactic)?.id;
   const linkedId = rule?.tacticId ?? defaultId ?? '';
@@ -732,7 +743,18 @@ function App() {
     .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
   const dayNotion = filteredNotionItems.filter((item) => item.date && item.date.slice(0, 10) === date);
   const taskDone = dayTasks.filter((t) => t.done).length;
-  const habitDone = data.habits.filter((h) => h.days.includes(date)).length;
+  const automatic = (h: Habit, dt: string) => {
+    const reading = habitWeek?.days.get(dt);
+    if (!links || !reading || dt > today()) return false;
+    if (h.id === links.movement) return reading.workout || reading.steps >= links.steps;
+    return h.id === links.sleep && reading.sleepMinutes >= links.hours * 60;
+  };
+  const isDone = (h: Habit, dt: string) => completed(h, dt, automatic(h, dt));
+  const habitDone = data.habits.filter(h => isDone(h, date)).length;
+  const updateLinks = (changes: Partial<HabitSettings>) =>
+    setData(d => d.healthHabits ? {...d, healthHabits: {...d.healthHabits, ...changes}} : d);
+  const reading = habitWeek?.days.get(date);
+  const sleepTime = Math.floor(reading?.sleepMinutes ?? 0);
   const journal = data.journal[date] || emptyJournal;
   const doneTactics = tactics.reduce((a, t) => a + Math.min(t.target, countFor(t)), 0);
   const totalTactics = tactics.reduce((a, t) => a + t.target, 0);
@@ -757,7 +779,7 @@ function App() {
     setData((d) => ({
       ...d,
       habits: d.habits.map((h) =>
-        h.id === id ? { ...h, days: h.days.includes(dt) ? h.days.filter((x) => x !== dt) : [...h.days, dt] } : h
+        h.id === id ? toggleDay(h, dt, automatic(h, dt)) : h
       ),
     }));
 
@@ -971,13 +993,15 @@ function App() {
         data.habits.map((h) => (
           <div className="task-row" key={h.id}>
             <button
-              className={`check ${h.days.includes(date) ? 'checked' : ''}`}
-              aria-label={`${h.days.includes(date) ? 'Uncheck' : 'Complete'} ${h.text}`}
+              className={`check ${isDone(h, date) ? 'checked' : ''}`}
+              aria-label={`${isDone(h, date) ? 'Uncheck' : 'Complete'} ${h.text}`}
+              aria-pressed={isDone(h, date)}
               onClick={() => toggleHabit(h.id)}
             >
-              {h.days.includes(date) && <Check size={14} />}
+              {isDone(h, date) && <Check size={14} />}
             </button>
-            <span className={h.days.includes(date) ? 'strike' : ''}>{h.text}</span>
+            <span className={isDone(h, date) ? 'strike' : ''}>{h.text}</span>
+            {automatic(h, date) && isDone(h, date) && !h.days.includes(date) && <small className="muted">Apple Health</small>}
           </div>
         ))
       ) : (
@@ -1565,9 +1589,46 @@ function App() {
                 <div className="section-head">
                   <h2>Weekly habit rhythm</h2>
                   <span className="muted">
-                    {habitDone}/{data.habits.length} today
+                    {habitDone}/{data.habits.length} {date === today() ? 'today' : date}
                   </span>
                 </div>
+                {session && links && cloudReady && (
+                  <details style={{marginBottom:16}}>
+                    <summary style={{cursor:'pointer'}}>Apple Health · Movement &amp; sleep</summary>
+                    <p className="muted" role="status">
+                      {!links.movement && !links.sleep ? 'Automatic check-ins are off.' :
+                        !habitWeek ? 'Checking synced readings…' : habitWeek.failed ? 'Could not refresh. Checkmarks may be out of date.' :
+                        [links.movement && (reading?.workout ? 'Workout recorded' : reading?.steps ? reading.steps.toLocaleString('en-US') + ' steps' : 'No movement recorded'),
+                         links.sleep && (sleepTime ? Math.floor(sleepTime/60) + ' h ' + sleepTime%60 + ' min asleep' : 'No sleep recorded')].filter(Boolean).join(' · ')}
+                    </p>
+                    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,260px),1fr))',gap:16,marginBlock:12}}>
+                      {(['movement','sleep'] as const).map(kind => (
+                        <div key={kind}>
+                          <label>{kind === 'movement' ? 'Movement habit' : 'Sleep habit'}
+                            <select style={{display:'block',width:'100%',marginBlock:8}}
+                              value={links[kind]} onChange={e => updateLinks({[kind]: e.target.value})}>
+                              <option value="">Off</option>
+                              {data.habits.filter(h => h.id !== links[kind === 'movement' ? 'sleep' : 'movement'] &&
+                                h.text !== 'Prioritize sleep & protein/veggies').map(h =>
+                                <option key={h.id} value={h.id}>{h.text}</option>)}
+                            </select>
+                          </label>
+                          {kind === 'movement' ? <label>One workout or{' '}
+                            <select aria-label="Daily step goal" value={links.steps} onChange={e => updateLinks({steps:Number(e.target.value)})}>
+                              {[500,1000,2000,3000,4000,5000,6000,7000,7500,8000,9000,10000,12000,15000].map(n =>
+                                <option key={n} value={n}>{n.toLocaleString('en-US')} steps</option>)}
+                            </select>
+                          </label> : <label>Time asleep{' '}
+                            <select aria-label="Sleep goal" value={links.hours} onChange={e => updateLinks({hours:Number(e.target.value)})}>
+                              {Array.from({length:17},(_,i) => 4+i/2).map(n => <option key={n} value={n}>{n} hours</option>)}
+                            </select>
+                          </label>}
+                        </div>
+                      ))}
+                    </div>
+                    <p className="muted">Uses the highest step total from one source. Sleep counts from the previous noon to noon, including naps. Overlapping sleep counts once. Changes apply across weeks. Uncheck an automatic day to skip it, or check it again to restore credit.</p>
+                  </details>
+                )}
                 <div className="habit-table">
                   <div className="habit-line heading">
                     <span>Habit</span>
@@ -1580,22 +1641,31 @@ function App() {
                     <div className="habit-line" key={h.id}>
                       <div>
                         <strong>{h.text}</strong>
-                        <small>{h.area}</small>
+                        <small>{h.area}{session && (h.id === links?.movement || h.id === links?.sleep) ? ' · Apple Health' : ''}</small>
                       </div>
                       {Array.from({ length: 7 }, (_, i) => shift(weekStart(date), i)).map((dt) => (
                         <button
                           key={dt}
-                          className={`check ${h.days.includes(dt) ? 'checked' : ''}`}
+                          className={`check ${isDone(h, dt) ? 'checked' : ''}`}
+                          aria-pressed={isDone(h, dt)}
+                          title={automatic(h,dt) && !h.days.includes(dt) ? (isDone(h,dt) ? 'Apple Health' : 'Apple Health skipped') : undefined}
                           aria-label={`${h.text} ${dt}`}
                           onClick={() => toggleHabit(h.id, dt)}
                         >
-                          {h.days.includes(dt) && <Check size={14} />}
+                          {isDone(h, dt) && <Check size={14} />}
                         </button>
                       ))}
                       <button
                         className="icon-btn small"
                         aria-label={`Remove ${h.text}`}
-                        onClick={() => remove('habits', h.id)}
+                        onClick={() => {
+                          if (!window.confirm('Remove this habit?')) return;
+                          setData(d => ({...d, habits:d.habits.filter(item => item.id !== h.id),
+                            healthHabits:d.healthHabits && {...d.healthHabits,
+                              movement:d.healthHabits.movement === h.id ? '' : d.healthHabits.movement,
+                              sleep:d.healthHabits.sleep === h.id ? '' : d.healthHabits.sleep,
+                            }}));
+                        }}
                       >
                         <Trash2 size={15} />
                       </button>
