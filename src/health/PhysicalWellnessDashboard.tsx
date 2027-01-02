@@ -18,6 +18,7 @@ export interface HealthEventRow {
 interface Props {
   hideSyncCard?: boolean;
   syncOnly?: boolean;
+  readingsOnly?: boolean;
   hideSyncChrome?: boolean;
   db?: SupabaseClient;
   userId?: string;
@@ -32,6 +33,7 @@ export function PhysicalWellnessDashboard({
   unitSystem = 'imperial',
   hideSyncCard = false,
   syncOnly = false,
+  readingsOnly = false,
   hideSyncChrome = false,
 }: Props) {
   const [events, setEvents] = useState<HealthEventRow[]>([]);
@@ -130,6 +132,16 @@ export function PhysicalWellnessDashboard({
             <div className="mv-health-sync-label">Recent events loaded</div>
             <div className="mv-health-sync-value">{events.length}</div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (readingsOnly) {
+    return (
+      <div style={{ marginTop: '18px' }}>
+        <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>
+          Recent health readings
         </div>
       </div>
     );
@@ -235,11 +247,6 @@ export function PhysicalWellnessDashboard({
           padding: '16px',
         }}
       >
-        {!hideSyncCard && (
-          <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>
-          Recent health readings
-        </div>
-        )}
           {events.length > 0 && (
             <button type="button" className="btn" onClick={() => setShowRawTable((v) => !v)}>
               {showRawTable ? 'Hide rows' : 'Show rows'}
