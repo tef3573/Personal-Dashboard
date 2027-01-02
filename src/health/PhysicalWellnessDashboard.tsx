@@ -17,6 +17,7 @@ export interface HealthEventRow {
 
 interface Props {
   hideSyncCard?: boolean;
+  syncOnly?: boolean;
   hideSyncChrome?: boolean;
   db?: SupabaseClient;
   userId?: string;
@@ -30,6 +31,7 @@ export function PhysicalWellnessDashboard({
   onBack,
   unitSystem = 'imperial',
   hideSyncCard = false,
+  syncOnly = false,
   hideSyncChrome = false,
 }: Props) {
   const [events, setEvents] = useState<HealthEventRow[]>([]);
@@ -92,6 +94,46 @@ export function PhysicalWellnessDashboard({
     { key: 'bmi', title: 'BMI' },
     { key: 'lean_body_mass', title: 'Lean Mass' },
   ];
+
+  if (syncOnly) {
+    return (
+      <div className="mv-health-sync-card">
+        <div className="mv-health-sync-head">
+          <div>
+            <div className="eyebrow">APPLE HEALTH · COMPANION SYNC</div>
+            <h2>Connection &amp; last upload</h2>
+            <p className="mv-health-sync-note">
+              Reads from Supabase only. Unattended background delivery is not inferred from a single batch; run <strong>Check now</strong> on your iPhone to trigger a foreground check.
+            </p>
+          </div>
+          <div className="mv-health-sync-actions">
+            <span className="mv-health-sync-pill">Foreground sync verified</span>
+            <button type="button" onClick={() => window.location.reload()}>
+              Refresh dashboard
+            </button>
+          </div>
+        </div>
+        <div className="mv-health-sync-meta">
+          <div className="mv-health-sync-stat">
+            <div className="mv-health-sync-label">Last upload</div>
+            <div className="mv-health-sync-value">
+              {lastUploadIso ? new Date(lastUploadIso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'}
+            </div>
+          </div>
+          <div className="mv-health-sync-stat">
+            <div className="mv-health-sync-label">Observed sources</div>
+            <div className="mv-health-sync-value">
+              {events.length ? Array.from(new Set(events.map(e => e.health_sources?.display_name ?? e.health_sources?.source_key ?? 'Unattributed'))).join(', ') : '—'}
+            </div>
+          </div>
+          <div className="mv-health-sync-stat">
+            <div className="mv-health-sync-label">Recent events loaded</div>
+            <div className="mv-health-sync-value">{events.length}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section

@@ -2307,7 +2307,7 @@ function App() {
               )}
               </div>
               <div className="mv-settings-health-sync" style={{ marginTop: '18px' }}>
-                <PhysicalWellnessDashboard key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} onBack={() => navigate('habits')} hideSyncCard={false} />
+                <PhysicalWellnessDashboard key={session?.user.id} db={supabase ?? undefined} userId={session?.user.id} onBack={() => navigate('habits')} hideSyncCard={false} syncOnly />
               </div>
             </>
           )}
