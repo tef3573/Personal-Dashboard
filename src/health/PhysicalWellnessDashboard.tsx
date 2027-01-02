@@ -16,6 +16,8 @@ export interface HealthEventRow {
 }
 
 interface Props {
+  hideSyncCard?: boolean;
+  hideSyncChrome?: boolean;
   db?: SupabaseClient;
   userId?: string;
   onBack: () => void;
@@ -27,6 +29,8 @@ export function PhysicalWellnessDashboard({
   userId,
   onBack,
   unitSystem = 'imperial',
+  hideSyncCard = false,
+  hideSyncChrome = false,
 }: Props) {
   const [events, setEvents] = useState<HealthEventRow[]>([]);
   const [loading, setLoading] = useState(false);
