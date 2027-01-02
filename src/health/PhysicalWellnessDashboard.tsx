@@ -147,7 +147,9 @@ export function PhysicalWellnessDashboard({
         color: '#1c1917',
       }}
     >
-      <AppleHealthSyncStatusCard
+      {!hideSyncCard && (
+
+        <AppleHealthSyncStatusCard
         lastUploadIso={lastUploadIso}
         sourcesSeen={Array.from(new Set(events.map((e) => e.health_sources?.display_name ?? e.health_sources?.source_key).filter((v): v is string => Boolean(v))))}
         loadedCount={events.length}
@@ -155,6 +157,8 @@ export function PhysicalWellnessDashboard({
         hasSession={Boolean(db && userId)}
         onRefresh={() => refreshRef.current()}
       />
+
+      )}
       <div
         style={{
           display: 'flex',
