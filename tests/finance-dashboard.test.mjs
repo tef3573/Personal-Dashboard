@@ -11,6 +11,7 @@ test('Finance combines manual and Plaid entries across overview, budget and ledg
   try {
     const {PlaidData}=await load('plaidData.ts');
     const {LedgerProvider,FinanceOverview}=await load('FinanceOverview.tsx');
+    const {ReconciliationCenter}=await load('ReconciliationCenter.tsx');
     const {MonthlyBudgetTracker}=await load('MonthlyBudgetTracker.tsx');
     const {IncomeExpenseTracker}=await load('IncomeExpenseTracker.tsx');
     const {localDay}=await load('insights.ts');
@@ -27,6 +28,12 @@ test('Finance combines manual and Plaid entries across overview, budget and ledg
     assert.match(render(FinanceOverview),/\$5\.50/);
     assert.match(render(MonthlyBudgetTracker),/\$94\.50/);
     assert.match(render(IncomeExpenseTracker),/Auto · Groceries/);
+    assert.match(render(ReconciliationCenter),/Financial Reconciliation Center/);
+    synced.merchant='Zelle';
+    assert.match(render(ReconciliationCenter),/Check payment type/);
+    storage.mv_fin_labels_v1={bank:'card-payment',unrelated:'shopping'};
+    assert.match(render(ReconciliationCenter),/Sync existing corrections|Corrected \(1\)/);
+    assert.match(render(FinanceOverview),/\$2\.00/);
   } finally {
     if(original) Object.defineProperty(globalThis,'localStorage',original);
     else delete globalThis.localStorage;

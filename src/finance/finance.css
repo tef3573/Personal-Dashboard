@@ -218,3 +218,22 @@
 .fin-reconcile summary { cursor: pointer; font-weight: 600; }
 .fin-reconcile input { max-width: 100%; }
 .fin-reconcile .mv-row { margin-top: 1rem; }
+
+.fin-center .fin-filters { align-items: end; margin-bottom: 1rem; }
+.fin-filters label { display: grid; gap: .35rem; flex: 1 1 10rem; min-width: 0; }
+.fin-center :is(select,input) { min-width: 0; max-width: 100%; }
+.fin-center .fin-views { margin: 1.5rem 0 .6rem; }
+.fin-review-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(9rem,13rem) 6rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid color-mix(in srgb,currentColor 16%,transparent);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.fin-review-row small { display: inline-block; margin-top: .3rem; }
+@media (max-width: 960px) {
+  .fin-review-row { grid-template-columns: minmax(0,1fr) auto; gap: .75rem; }
+}

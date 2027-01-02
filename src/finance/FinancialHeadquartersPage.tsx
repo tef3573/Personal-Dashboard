@@ -1,3 +1,4 @@
+import { ReconciliationCenter } from './ReconciliationCenter';
 import { FinanceOverview, LedgerProvider } from './FinanceOverview';
 import './finance.css';
 import React, { useState } from 'react';
@@ -15,6 +16,7 @@ import { SavingsGoalsTracker } from './SavingsGoalsTracker';
 type FinanceTab =
   | 'overview'
   | 'net-worth'
+  | 'reconcile'
   | 'ledger'
   | 'budgets'
   | 'debt'
@@ -26,7 +28,7 @@ export const FinancialHeadquartersPage: React.FC = () => {
   const [tab, setTab] = useState<FinanceTab>('overview');
   const [syncNonce, setSyncNonce] = useState(0);
 
-  const { bank, warning } = useBankData(syncNonce);
+  const { bank, warning, user } = useBankData(syncNonce);
   const healthy = bank.links.filter(link => link.status === 'active' && !link.background_error);
   const latest = bank.links.map(link => link.last_background_sync).filter(Boolean).sort().pop();
   return (
@@ -68,6 +70,9 @@ export const FinancialHeadquartersPage: React.FC = () => {
           <button type="button" onClick={() => setTab('ledger')} aria-pressed={tab === 'ledger'}>
             Ledger
           </button>
+          <button type="button" onClick={() => setTab('reconcile')} aria-pressed={tab === 'reconcile'}>
+            Reconcile
+          </button>
           <button type="button" onClick={() => setTab('budgets')} aria-pressed={tab === 'budgets'}>
             Budgets
           </button>
@@ -87,7 +92,7 @@ export const FinancialHeadquartersPage: React.FC = () => {
       </header>
       {warning && <p role="alert">{warning}</p>}
       <PlaidData.Provider value={bank}>
-      <LedgerProvider>
+      <LedgerProvider key={user} user={user}>
 
       {tab === 'overview' && (
         <div className="mv-stack">
@@ -96,6 +101,7 @@ export const FinancialHeadquartersPage: React.FC = () => {
         </div>
       )}
       {tab === 'net-worth' && <NetWorthDashboard />}
+      {tab === 'reconcile' && <ReconciliationCenter />}
       {tab === 'ledger' && <IncomeExpenseTracker />}
       {tab === 'budgets' && <MonthlyBudgetTracker />}
       {tab === 'debt' && <DebtAndTermsTracker />}

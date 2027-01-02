@@ -76,6 +76,6 @@ export function reconcile(rows:ExportRows, ledger:FinTransaction[], cards:Set<st
         || (row.cents<=0 && category==='inflow') ? 'Check direction' :
       category==='card-payment' && /\b(zelle|venmo|cash app)\b/i.test(row.name+' '+row.description)
         ? 'Check payment type' : '';
-    return {row,category,reason,id:reason ? undefined : t.id};
+    return {row,category,reason,candidateIds:candidates.map(candidate=>candidate.id),id:reason ? undefined : t.id};
   });
 }

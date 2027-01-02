@@ -1,3 +1,4 @@
+import { useCorrections } from './useCorrections';
 import { classify, extraCategories, merchantHints } from './insights';
 import { createContext, useContext, useMemo, useCallback, useEffect, useState } from 'react';
 import { PlaidData } from './plaidData';
@@ -69,7 +70,7 @@ export interface NewTransactionInput {
   notes?: string;
 }
 
-export function useLedgerState() {
+export function useLedgerState(user: string) {
   const [state, setState] = useState<PersistedState>(() => loadLocal());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -157,24 +158,12 @@ export function useLedgerState() {
   const setAccounts = useCallback((change: (accounts:FinAccount[])=>FinAccount[]) => {
     setState(prev=>({...prev, accounts:change(prev.accounts)}));
   }, []);
-  const [overrides,setOverrides] = useState<Record<string,string>>(()=>{
-    try { return JSON.parse(localStorage.getItem('mv_fin_labels_v1') || '{}') ?? {}; }
-    catch { return {}; }
-  });
-  function saveLabels(next:Record<string,string>) {
-    setOverrides(next);
-    try { localStorage.setItem('mv_fin_labels_v1',JSON.stringify(next)); }
-    catch { setError('Category changes will only last for this session.'); }
-  }
-  function categorize(id:string, value:string) {
-    const next = {...overrides};
-    if (value) next[id]=value;
-    else delete next[id];
-    saveLabels(next);
-  }
-  function applySuggestions(labels:Record<string,string>) {
-    saveLabels({...labels,...overrides});
-  }
+  const corrections=useCorrections(user,bank.transactions);
+  const {overrides}=corrections;
+  const categorize=(id:string,value:string)=>corrections.save({[id]:value});
+  const applySuggestions=(labels:Record<string,string>)=>corrections.save(
+    Object.fromEntries(Object.entries(labels).filter(([id])=>!overrides[id]))
+  );
   const accounts = useMemo(()=>[...state.accounts,...bank.accounts],[state.accounts,bank.accounts]);
   const categories = useMemo(()=>[...state.categories,...extraCategories],[state.categories]);
   const transactions = useMemo(()=>{
@@ -188,7 +177,7 @@ export function useLedgerState() {
     return [...state.transactions,...synced].sort((a,b)=>b.txn_date.localeCompare(a.txn_date));
   },[state.transactions,bank,categories,overrides]);
   return {
-    manualAccounts: state.accounts, accounts, categories, transactions, setAccounts, categorize, overrides, applySuggestions,
+    manualAccounts: state.accounts, accounts, categories, transactions, setAccounts, categorize, overrides, applySuggestions, corrections,
     loading,
     error,
     addTransaction,

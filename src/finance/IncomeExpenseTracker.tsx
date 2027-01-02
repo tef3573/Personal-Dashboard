@@ -5,7 +5,7 @@ import { dollarsToCents, formatCents, type FinTxnType } from './types';
 import { useFinanceLedger } from './useFinanceLedger';
 
 export const IncomeExpenseTracker: React.FC = () => {
-  const { accounts, manualAccounts, categorize, overrides, error, categories, transactions, addTransaction, deleteTransaction } = useFinanceLedger();
+  const { accounts, manualAccounts, corrections, categorize, overrides, error, categories, transactions, addTransaction, deleteTransaction } = useFinanceLedger();
 
   const today = localDay();
   const [monthFilter, setMonthFilter] = useState<string>(today.slice(0, 7));
@@ -67,7 +67,7 @@ export const IncomeExpenseTracker: React.FC = () => {
       <div className="mv-card-header">
         <div>
           <h2 id="fin-ledger-heading">Income &amp; Expense Ledger</h2>
-          <p className="mv-muted">Net cash flow includes contributions. Pending entries, card payments and internal transfers are excluded. Adjust Plaid categories here. Corrections stay in this browser.</p>
+          <p className="mv-muted">Net cash flow includes contributions. Pending entries, card payments and internal transfers are excluded. Adjust Plaid categories here. Corrections sync across devices.</p>
         </div>
         <div className="mv-row">
           <input
@@ -207,7 +207,7 @@ export const IncomeExpenseTracker: React.FC = () => {
                   </td>
                   <td>{t.external_id ? (
                     <select aria-label={'Category for ' + (t.merchant || t.txn_date)}
-                      value={overrides[t.id] || ''} onChange={e=>categorize(t.id,e.target.value)}>
+                      disabled={!corrections.ready || corrections.saving} value={overrides[t.id] || ''} onChange={e=>categorize(t.id,e.target.value)}>
                       <option value="">{overrides[t.id] ? 'Reset to automatic' : (t.rocket_category ? 'Rocket Money · ' : 'Auto · ') + (categoryMap.get(t.category_id || '') || 'Uncategorized')}</option>
                       {categories.filter(c=>(c.kind==='transfer' && (c.id!=='investment' || t.amount_cents<0)) || (t.amount_cents < 0 ? c.kind==='expense' : c.kind==='income'))
                         .map(c=><option key={c.id} value={c.id}>{c.name}</option>)}

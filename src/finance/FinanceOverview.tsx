@@ -4,9 +4,20 @@ import { formatCents } from './types';
 import { LedgerContext, useFinanceLedger, useLedgerState } from './useFinanceLedger';
 import { useNetWorth } from './useNetWorth';
 
-export function LedgerProvider({children}:{children: ReactNode}) {
-  const ledger = useLedgerState();
-  return <LedgerContext.Provider value={ledger}>{children}</LedgerContext.Provider>;
+export function LedgerProvider({children,user=""}:{children: ReactNode; user?:string}) {
+  const ledger = useLedgerState(user);
+  return <LedgerContext.Provider value={ledger}>
+    {ledger.corrections.warning && <p role="alert">{ledger.corrections.warning}</p>}
+    {Object.keys(ledger.corrections.localOnly).length>0 && ledger.corrections.ready && (
+      <div className="mv-row" role="status">
+        <span>{Object.keys(ledger.corrections.localOnly).length} corrections on this device only</span>
+        <button type="button" disabled={ledger.corrections.saving}
+          onClick={()=>void ledger.corrections.save(ledger.corrections.localOnly)}>Sync existing corrections</button>
+      </div>
+    )}
+    {(ledger.corrections.saving || ledger.corrections.notice) &&
+      <p role="status">{ledger.corrections.saving ? 'Saving corrections…' : ledger.corrections.notice}</p>}
+    {children}</LedgerContext.Provider>;
 }
 
 function amountRow(label:string, amount:number, max:number) {

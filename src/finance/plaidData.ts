@@ -50,10 +50,14 @@ export function useBankData(refresh: number) {
   const [warning, setWarning] = useState('');
   useEffect(() => {
     const subscription = supabase?.auth.onAuthStateChange((_, session) => {
-      setUser(session?.user.id ?? '');
+      const next=session?.user.id ?? '';
+      if (next!==user) {
+        setBank(empty);
+        setUser(next);
+      }
     }).data.subscription;
     return () => subscription?.unsubscribe();
-  }, []);
+  }, [user]);
   useEffect(() => {
     let active = true;
     setBank(empty);
@@ -93,5 +97,5 @@ export function useBankData(refresh: number) {
       document.removeEventListener('visibilitychange', check);
     };
   }, [user, refresh]);
-  return { bank, warning };
+  return { bank, warning, user };
 }
