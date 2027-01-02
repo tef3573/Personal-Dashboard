@@ -36,7 +36,7 @@ import {
   Moon,
   Trash2,
   LogOut,
-  RefreshCw, HeartPulse, Wallet } from 'lucide-react';
+  RefreshCw, HeartPulse, Dumbbell, Wallet } from 'lucide-react';
 import { WineGlassHydration } from "./components/WineGlassHydration";
 import { supabase } from './supabase/supabase';
 import './styles.css';
@@ -339,7 +339,7 @@ const nav = [
   { id: 'goals', label: '12 Week Year', icon: Target },
   { id: 'habits', label: 'Habits & Wellness', icon: CircleCheck },
   { id: 'health', label: 'Health Center', icon: HeartPulse },
-  { id: 'fitness', label: 'Fitness Routine', icon: HeartPulse },
+  { id: 'fitness', label: 'Fitness Routine', icon: Dumbbell },
   { id: 'finance', label: 'Finance', icon: Wallet },
   { id: 'journal', label: 'Inner World', icon: BookOpen },
   { id: 'quests', label: 'Side Quest Club', icon: Compass },
