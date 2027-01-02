@@ -857,10 +857,10 @@ section.mv-notion-card {
 html[data-theme=dark] {
   color-scheme: dark;
   font-family: "DM Sans", Arial, sans-serif;
-  --bg: var(--cabernet);
-  --paper: #300f1e;
+  --bg: #1b0e13;
+  --paper: #2a151e;
   --soft: #532038;
-  --side: #210712;
+  --side: #13090d;
   --side-ink: #fff2e2;
   --ink: #f9eee4;
   --muted: #e0c0c6;
@@ -875,7 +875,7 @@ html[data-theme=dark] {
   --btn-ink: #fff7ed;
   --check-bg: #b9c79e;
   --progress-fill: #d9b074;
-  --hero-bg: linear-gradient(112deg,#681832,#350b1d 74%);
+  --hero-bg: linear-gradient(118deg, #2d0615 0%, #44061e 55%, #5c1b3b 100%);
   --quest-bg: linear-gradient(115deg,#303427,#45452f);
   --health-surface: var(--paper);
   --health-inset: #411629;
@@ -914,7 +914,7 @@ html[data-theme=dark] .sidebar-bottom .zebra {
   background: linear-gradient(105deg,#36142033,transparent), var(--leopard) center / 250px auto;
 }
 html[data-theme=dark] .topbar {
-  background: #2c0a19;
+  background: var(--bg);
   border-bottom-color: #b2855f;
 }
 html[data-theme=dark] .topbar::after {
