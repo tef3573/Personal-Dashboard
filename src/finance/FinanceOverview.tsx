@@ -34,14 +34,14 @@ export function FinanceOverview() {
   const debt = debtTotals(accounts);
   const breakdown = [...current.spending].sort((a,b)=>b[1]-a[1]);
   const metrics = [
-    ['Inflows',current.incomeCents],['Spending',current.expenseCents],['Net cash flow',current.netCents],
+    ['Inflows',current.incomeCents],['Spending',current.expenseCents],['Invested',current.investedCents],['Net cash flow',current.netCents],
   ] as const;
   return <>
     <section className="mv-card fin-overview">
       <div className="mv-card-header">
         <div>
           <h2>Monthly cash flow</h2>
-          <p className="mv-muted">Posted entries only. Inflows include refunds. Transfers are excluded.</p>
+          <p className="mv-muted">Net cash flow subtracts spending and investments from posted inflows. Card payments and internal transfers are excluded.</p>
         </div>
         <input type="month" aria-label="Cash flow month" value={month}
           onChange={e=>setMonth(e.target.value || today.slice(0,7))} />
@@ -56,7 +56,7 @@ export function FinanceOverview() {
           <h3>Spending by category</h3>
           {breakdown.map(([id,amount])=>amountRow(categories.find(c=>c.id===id)?.name || 'Other spending',amount,current.expenseCents))}
           {!breakdown.length && <p>No posted expenses for this month.</p>}
-          <p className="mv-muted">Plaid labels are estimated from descriptions. Review transfers and refunds in Ledger.</p>
+          <p className="mv-muted">Labels use Rocket Money matches and merchant estimates. Review uncertain entries in Ledger.</p>
         </div>
         <div>
           <h3>Six months of spending</h3>

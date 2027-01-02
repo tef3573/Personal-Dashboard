@@ -1,4 +1,4 @@
-import { classify, extraCategories } from './insights';
+import { classify, extraCategories, merchantHints } from './insights';
 import { createContext, useContext, useMemo, useCallback, useEffect, useState } from 'react';
 import { PlaidData } from './plaidData';
 import type { FinAccount, FinCategory, FinTransaction, FinTxnType } from './types';
@@ -161,23 +161,34 @@ export function useLedgerState() {
     try { return JSON.parse(localStorage.getItem('mv_fin_labels_v1') || '{}') ?? {}; }
     catch { return {}; }
   });
+  function saveLabels(next:Record<string,string>) {
+    setOverrides(next);
+    try { localStorage.setItem('mv_fin_labels_v1',JSON.stringify(next)); }
+    catch { setError('Category changes will only last for this session.'); }
+  }
   function categorize(id:string, value:string) {
     const next = {...overrides};
     if (value) next[id]=value;
     else delete next[id];
-    setOverrides(next);
-    try { localStorage.setItem('mv_fin_labels_v1',JSON.stringify(next)); }
-    catch { setError('Category changes will only last for this session.'); }
+    saveLabels(next);
+  }
+  function applySuggestions(labels:Record<string,string>) {
+    saveLabels({...labels,...overrides});
   }
   const accounts = useMemo(()=>[...state.accounts,...bank.accounts],[state.accounts,bank.accounts]);
   const categories = useMemo(()=>[...state.categories,...extraCategories],[state.categories]);
   const transactions = useMemo(()=>{
     const liabilities = new Set(bank.accounts.filter(a=>a.is_liability).map(a=>a.id));
-    const synced = bank.transactions.map(t=>classify(t,liabilities.has(t.account_id),categories,overrides[t.id]));
+    const hint = merchantHints(bank.transactions);
+    const synced = bank.transactions.map(t=>{
+      const auto = classify(t,liabilities.has(t.account_id),categories,overrides[t.id]);
+      const learned = !overrides[t.id] && auto.txn_type==='expense' && hint(t);
+      return learned ? {...auto,category_id:learned,review_reason:undefined} : auto;
+    });
     return [...state.transactions,...synced].sort((a,b)=>b.txn_date.localeCompare(a.txn_date));
   },[state.transactions,bank,categories,overrides]);
   return {
-    manualAccounts: state.accounts, accounts, categories, transactions, setAccounts, categorize, overrides,
+    manualAccounts: state.accounts, accounts, categories, transactions, setAccounts, categorize, overrides, applySuggestions,
     loading,
     error,
     addTransaction,

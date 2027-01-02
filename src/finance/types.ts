@@ -41,6 +41,8 @@ export interface FinTransaction {
   account_id: string;
   category_id: string | null;
   external_id: string | null;
+  rocket_category?: string | null;
+  review_reason?: string;
   txn_date: string; // YYYY-MM-DD
   amount_cents: number; // + inflow, - outflow
   merchant: string | null;

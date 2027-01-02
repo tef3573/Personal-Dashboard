@@ -6,40 +6,61 @@ export function localDay(date = new Date()) {
 
 const expenseCategories: FinCategory[] = [
   ['bills','Utilities & subscriptions'], ['shopping','Shopping'], ['other','Other spending'],
+  ['fees','Fees & interest'], ['personal','Personal care'], ['software','Software & tech'],
+  ['education','Education'], ['entertainment','Entertainment & recreation'],
 ].map(([id,name],i) => ({id, name, kind:'expense', color:null, sort_order:10+i}));
 
 export const extraCategories: FinCategory[] = [
   ...expenseCategories,
+  {id:'card-payment',name:'Credit card payment',kind:'transfer',color:null,sort_order:20},
+  {id:'savings-transfer',name:'Savings transfer',kind:'transfer',color:null,sort_order:21},
+  {id:'investment',name:'Investment contribution',kind:'transfer',color:null,sort_order:22},
   {id:'inflow',name:'Other inflows',kind:'income',color:null,sort_order:13},
 ];
 
 // Older imports have no bank category. Only suggest categories on the display copy.
 function guess(t: FinTransaction, liability: boolean) {
   const label = [t.merchant,t.description].join(' ');
-  if (/\b(transfer|xfer|credit card (payment|pmt)|cardmember (payment|pmt)|payment thank you|payment received|cc pymt)\b/i.test(label)
-      || (liability && t.amount_cents > 0 && /\b(payment|autopay|pymt)\b/i.test(label))) return 'cat-8';
+  if (/\b(credit card (payment|pmt)|cardmember (payment|pmt)|payment thank you|cc pymt|card autopay|card payment)\b/i.test(label)
+      || (liability && t.amount_cents > 0 && /\b(payment|autopay|pymt|paid with points)\b/i.test(label))) return 'card-payment';
+  if (t.amount_cents < 0 && /\b(to brokerage|investment contribution|brokerage deposit|ira contribution)\b/i.test(label)) return 'investment';
+  if (/\b(to|from) (personal |child )?savings\b|\bsavings transfer\b/i.test(label)) return 'savings-transfer';
+  if (/\b(to|from) (personal |child )?checking\b|\b(internal transfer|xfer|transfer (to|from)|from brokerage activity)\b/i.test(label)) return 'cat-8';
   if (t.amount_cents >= 0) return /\b(payroll|salary|direct dep(osit)?)\b/i.test(label) ? 'cat-1' : 'inflow';
-  if (/\b(grocery|groceries|aldi|kroger|publix|whole foods|trader joe|safeway|food lion|wegmans)\b/i.test(label)) return 'cat-3';
-  if (/\b(restaurant|cafe|coffee|starbucks|doordash|uber eats|grubhub|pizza|dunkin|chipotle|mcdonald)\b/i.test(label)) return 'cat-4';
+  if (/\b(interest charge|late fee|statement fee|overdraft fee|service fee)\b/i.test(label)) return 'fees';
+  if (/\b(tuition|school fees|lessons|coursera|udemy)\b/i.test(label)) return 'education';
+  if (/\b(notion|rocket money|icloud|microsoft 365|adobe)\b/i.test(label)) return 'software';
+  if (/\b(amc theatres|kindle|cinema|theater|theatres|ticketmaster)\b/i.test(label)) return 'entertainment';
+  if (/\b(salon|barbershop|laundry|spa)\b/i.test(label)) return 'personal';
+  if (/\b(grocery|groceries|supermarket|aldi|kroger|publix|whole foods|trader joe|safeway|food lion|wegmans)\b/i.test(label)) return 'cat-3';
+  if (/\b(restaurant|bagel|vending|chick-fil-a|domino|cafe|coffee|starbucks|doordash|uber eats|grubhub|pizza|dunkin|chipotle|mcdonald)\b/i.test(label)) return 'cat-4';
   if (/\b(rent|mortgage|apartment|apartments)\b/i.test(label)) return 'cat-5';
-  if (/\b(uber|lyft|transit|metro|parking|exxon|shell|chevron)\b/i.test(label)) return 'cat-6';
-  if (/\b(pharmacy|medical|dental|cvs|walgreens|fitness|gym|hospital)\b/i.test(label)) return 'cat-7';
+  if (/\b(uber|lyft|mta|transit|metro|parking|exxon|shell|chevron)\b/i.test(label)) return 'cat-6';
+  if (/\b(pharmacy|medical|dental|cvs|walgreens|fitness|classpass|duane reade|gym|hospital)\b/i.test(label)) return 'cat-7';
   if (/\b(netflix|spotify|hulu|subscription|electric|utility|utilities|verizon|comcast|insurance|disney|xfinity|internet|rocket money)\b/i.test(label)) return 'bills';
   if (/\b(amazon|amzn|target|walmart|costco|etsy)\b/i.test(label)) return 'shopping';
   return 'other';
 }
 
 export function classify(t: FinTransaction, liability: boolean, categories: FinCategory[], override?: string): FinTransaction {
-  const category_id = override || t.category_id || (t.txn_type === 'transfer' ? 'cat-8' : guess(t,liability));
-  const transfer = category_id === 'cat-8' || categories.some(c => c.id === category_id && c.kind === 'transfer');
-  return {...t,category_id,txn_type:transfer ? 'transfer' : t.amount_cents < 0 ? 'expense' : 'income'};
+  const category_id = override || t.category_id || t.rocket_category || (t.txn_type === 'transfer' ? 'cat-8' : guess(t,liability));
+  const transfer = ['cat-8','card-payment','savings-transfer','investment'].includes(category_id) || categories.some(c => c.id === category_id && c.kind === 'transfer');
+  const review_reason = override || t.rocket_category || t.category_id ? undefined :
+    /\b(zelle|venmo|cash app|paypal|robinhood|apple cash)\b/i.test(t.merchant || '') ? 'Check payment type' :
+    category_id==='other' || category_id==='inflow' ? 'Check category' : undefined;
+  return {...t,category_id,review_reason,txn_type:transfer ? 'transfer' : t.amount_cents < 0 ? 'expense' : 'income'};
 }
 
 export function cashFlow(rows: FinTransaction[]) {
-  let incomeCents = 0, expenseCents = 0;
+  let incomeCents = 0, expenseCents = 0, investedCents = 0;
   const spending = new Map<string,number>();
   for (const t of rows) {
-    if (t.is_pending || t.txn_type === 'transfer') continue;
+    if (t.is_pending) continue;
+    if (t.category_id === 'investment') {
+      investedCents += Math.max(0,-t.amount_cents);
+      continue;
+    }
+    if (t.txn_type === 'transfer') continue;
     if (t.amount_cents > 0) incomeCents += t.amount_cents;
     if (t.amount_cents < 0) {
       expenseCents -= t.amount_cents;
@@ -47,7 +68,7 @@ export function cashFlow(rows: FinTransaction[]) {
       spending.set(id,(spending.get(id) || 0) - t.amount_cents);
     }
   }
-  return {incomeCents,expenseCents,netCents:incomeCents-expenseCents,spending};
+  return {incomeCents,expenseCents,investedCents,netCents:incomeCents-expenseCents-investedCents,spending};
 }
 
 export function monthsThrough(month:string) {
@@ -91,4 +112,24 @@ export function debtTotals(accounts:FinAccount[]) {
   const cards = active.filter(a=>a.account_type==='credit_card');
   const owed = (items:FinAccount[])=>items.reduce((n,a)=>n+Math.max(0,-a.current_balance_cents),0);
   return {total:owed(active),cards:owed(cards),other:owed(active)-owed(cards)};
+}
+
+// Learn only consistent spending labels on the same account. Never extrapolate
+// a payment, investment or peer-to-peer transfer from a merchant name.
+export function merchantHints(rows: FinTransaction[]) {
+  const history = new Map<string,string[]>();
+  const key = (t:FinTransaction) => t.account_id+'|'+t.merchant?.trim().toLowerCase();
+  for (const t of rows) {
+    if (!t.rocket_category || t.amount_cents >= 0 || t.is_pending || !t.merchant) continue;
+    const labels = history.get(key(t)) || [];
+    labels.push(t.rocket_category);
+    history.set(key(t),labels);
+  }
+  return (t:FinTransaction) => {
+    if (t.category_id || t.rocket_category || t.amount_cents >= 0 || t.txn_type==='transfer'
+        || !t.merchant || /\b(ach|debit card|paypal|zelle|venmo|cash app|payment|transfer|apple cash)\b/i.test(t.merchant)) return;
+    const labels = history.get(key(t));
+    if (labels && labels.length >= 2 && new Set(labels).size===1 &&
+        !['cat-8','investment','card-payment','savings-transfer'].includes(labels[0])) return labels[0];
+  };
 }

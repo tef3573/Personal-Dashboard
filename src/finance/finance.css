@@ -209,3 +209,12 @@
 .fin-overview .mv-stat:nth-child(2) { border-color: #cb718d; }
 .fin-overview .mv-stat:last-child { border-color: #93a86f; }
 .mv-page .mv-card, .mv-page .mv-stack { min-width: 0; }
+
+.fin-reconcile {
+  border-block: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding: 1rem 0;
+  margin-bottom: 1rem;
+}
+.fin-reconcile summary { cursor: pointer; font-weight: 600; }
+.fin-reconcile input { max-width: 100%; }
+.fin-reconcile .mv-row { margin-top: 1rem; }

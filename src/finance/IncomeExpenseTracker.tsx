@@ -1,3 +1,4 @@
+import { RocketReconciliation } from './RocketReconciliation';
 import { cashFlow, localDay } from './insights';
 import React, { useMemo, useState } from 'react';
 import { dollarsToCents, formatCents, type FinTxnType } from './types';
@@ -9,6 +10,7 @@ export const IncomeExpenseTracker: React.FC = () => {
   const today = localDay();
   const [monthFilter, setMonthFilter] = useState<string>(today.slice(0, 7));
   const [typeFilter, setTypeFilter] = useState<'all' | FinTxnType>('all');
+  const [review, setReview] = useState(false);
   const [search, setSearch] = useState('');
 
   const [txnType, setTxnType] = useState<FinTxnType>('expense');
@@ -34,6 +36,8 @@ export const IncomeExpenseTracker: React.FC = () => {
   }, [transactions, monthFilter, typeFilter, search]);
 
   const summary = cashFlow(filteredTxns);
+  const uncertain = filteredTxns.filter(t=>t.review_reason);
+  const visible = review ? uncertain : filteredTxns;
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
   const accountMap = useMemo(() => new Map(accounts.map((a) => [a.id, a.name])), [accounts]);
@@ -63,7 +67,7 @@ export const IncomeExpenseTracker: React.FC = () => {
       <div className="mv-card-header">
         <div>
           <h2 id="fin-ledger-heading">Income &amp; Expense Ledger</h2>
-          <p className="mv-muted">Totals exclude pending entries and transfers. Adjust Plaid categories here. Corrections stay in this browser.</p>
+          <p className="mv-muted">Net cash flow includes contributions. Pending entries, card payments and internal transfers are excluded. Adjust Plaid categories here. Corrections stay in this browser.</p>
         </div>
         <div className="mv-row">
           <input
@@ -92,6 +96,7 @@ export const IncomeExpenseTracker: React.FC = () => {
         </div>
       </div>
 
+      <RocketReconciliation />
       {error && <p role="alert">{error}</p>}
       <div className="mv-grid-3" style={{ marginBottom: '1rem' }}>
         <div className="mv-stat">
@@ -103,13 +108,17 @@ export const IncomeExpenseTracker: React.FC = () => {
           <strong>{formatCents(summary.expenseCents)}</strong>
         </div>
         <div className="mv-stat">
+          <span className="mv-muted">Invested</span>
+          <strong>{formatCents(summary.investedCents)}</strong>
+        </div>
+        <div className="mv-stat">
           <span className="mv-muted">Net Cash Flow</span>
           <strong>{formatCents(summary.netCents)}</strong>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="mv-form-grid" style={{ marginBottom: '1.25rem' }}>
-        <select value={txnType} onChange={(e) => setTxnType(e.target.value as FinTxnType)} aria-label="Transaction type">
+        <select value={txnType} onChange={(e) => {setTxnType(e.target.value as FinTxnType);setCategoryId('');}} aria-label="Transaction type">
           <option value="expense">Expense (-)</option>
           <option value="income">Income (+)</option>
           <option value="transfer">Transfer</option>
@@ -133,7 +142,7 @@ export const IncomeExpenseTracker: React.FC = () => {
         />
         <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Category">
           <option value="">Uncategorized</option>
-          {categories.map((c) => (
+          {categories.filter(c=>c.kind===txnType || (txnType==='expense' && c.id==='investment')).filter(c=>txnType!=='transfer' || c.id!=='investment').map((c) => (
             <option key={c.id} value={c.id}>
               {c.name} ({c.kind})
             </option>
@@ -162,6 +171,11 @@ export const IncomeExpenseTracker: React.FC = () => {
         </button>
       </form>
 
+      <div className="mv-row" style={{marginBottom:12}}>
+        <button type="button" aria-pressed={!review} onClick={()=>setReview(false)}>All entries ({filteredTxns.length})</button>
+        <button type="button" aria-pressed={review} onClick={()=>setReview(true)}>Needs review ({uncertain.length})</button>
+        {review && <span className="mv-muted">Choose a category to confirm it. Totals above keep the full selection.</span>}
+      </div>
       <div className="mv-table-wrap">
         <table className="mv-table">
           <thead>
@@ -176,25 +190,26 @@ export const IncomeExpenseTracker: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredTxns.length === 0 ? (
+            {visible.length === 0 ? (
               <tr>
                 <td colSpan={7} className="mv-muted" style={{ textAlign: 'center', padding: '1rem' }}>
                   No transactions for this filter yet.
                 </td>
               </tr>
             ) : (
-              filteredTxns.map((t) => (
+              visible.map((t) => (
                 <tr key={t.id}>
                   <td>{t.txn_date}</td>
                   <td>
                     {t.merchant || t.description || '—'}
+                    {t.review_reason && <span className="mv-badge">{t.review_reason}</span>}
                     {t.is_pending ? <span className="mv-badge">Pending</span> : null}
                   </td>
                   <td>{t.external_id ? (
                     <select aria-label={'Category for ' + (t.merchant || t.txn_date)}
                       value={overrides[t.id] || ''} onChange={e=>categorize(t.id,e.target.value)}>
-                      <option value="">{overrides[t.id] ? 'Reset to automatic' : 'Auto · ' + (categoryMap.get(t.category_id || '') || 'Uncategorized')}</option>
-                      {categories.filter(c=>c.kind==='transfer' || (t.amount_cents < 0 ? c.kind==='expense' : c.kind==='income'))
+                      <option value="">{overrides[t.id] ? 'Reset to automatic' : (t.rocket_category ? 'Rocket Money · ' : 'Auto · ') + (categoryMap.get(t.category_id || '') || 'Uncategorized')}</option>
+                      {categories.filter(c=>(c.kind==='transfer' && (c.id!=='investment' || t.amount_cents<0)) || (t.amount_cents < 0 ? c.kind==='expense' : c.kind==='income'))
                         .map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                   ) : t.category_id ? categoryMap.get(t.category_id) ?? '—' : '—'}</td>
