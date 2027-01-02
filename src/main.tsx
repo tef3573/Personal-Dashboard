@@ -2130,6 +2130,7 @@ function App() {
                 db={supabase ?? undefined}
                 userId={session?.user.id}
                 onBack={() => navigate('habits')}
+                hideSyncCard
               />
               <WorkoutTracker
                 activeWeekKey={wk}
