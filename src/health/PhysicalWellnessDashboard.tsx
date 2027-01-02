@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AppleHealthSyncStatusCard } from './AppleHealthSyncStatusCard';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { formatProvenanceBadge } from './provenance';
 import { convertStandardUnit } from './units';
@@ -29,15 +30,18 @@ export function PhysicalWellnessDashboard({
 }: Props) {
   const [events, setEvents] = useState<HealthEventRow[]>([]);
   const [loading, setLoading] = useState(false);
+  const [lastUploadIso, setLastUploadIso] = useState<string | null>(null);
+  const [showRawTable, setShowRawTable] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [latestByLabel, setLatest] = useState(new Map<string, HealthEventRow>());
   const [lastUpload, setLastUpload] = useState('');
+  const refreshRef = React.useRef<() => void>(() => {});
   useEffect(() => {
     if (!db || !userId) return;
     let active = true, pending = false;
-    setLoading(true);
     const refresh = async () => {
+      setLoading(true);
       if (pending || document.hidden) return;
       pending = true;
       const query = () => db.from('health_events')
@@ -98,6 +102,14 @@ export function PhysicalWellnessDashboard({
         color: '#1c1917',
       }}
     >
+      <AppleHealthSyncStatusCard
+        lastUploadIso={lastUploadIso}
+        sourcesSeen={Array.from(new Set(events.map((e) => e.health_sources?.display_name ?? e.health_sources?.source_key).filter((v): v is string => Boolean(v))))}
+        loadedCount={events.length}
+        loading={loading}
+        hasSession={Boolean(db && userId)}
+        onRefresh={() => refreshRef.current()}
+      />
       <div
         style={{
           display: 'flex',
@@ -143,7 +155,7 @@ export function PhysicalWellnessDashboard({
       >
         {kpis.map(({ key, title }) => {
           const ev = latestByLabel.get(key);
-          const sourceLabel = ev?.health_sources?.display_name ?? ev?.health_sources?.source_key ?? 'vesync';
+          const sourceLabel = ev?.health_sources?.display_name ?? ev?.health_sources?.source_key ?? 'Unattributed source';
           return (
             <div
               key={key}
@@ -193,12 +205,12 @@ export function PhysicalWellnessDashboard({
                   <th style={{ padding: '8px 6px' }}>Day</th>
                   <th style={{ padding: '8px 6px' }}>Metric</th>
                   <th style={{ padding: '8px 6px' }}>Value</th>
-                  <th style={{ padding: '8px 6px' }}>Provenance</th>
+                  <th style={{ padding: '8px 6px' }}>Source</th>
                 </tr>
               </thead>
               <tbody>
-                {events.slice(0, 25).map((ev) => {
-                  const sourceLabel = ev.health_sources?.display_name ?? ev.health_sources?.source_key ?? 'apple_health';
+                {showRawTable && events.slice(0, 25).map((ev) => {
+                  const sourceLabel = ev.health_sources?.display_name ?? ev.health_sources?.source_key ?? 'Unattributed source';
                   return (
                     <tr key={ev.id} style={{ borderBottom: '1px solid rgba(92,29,51,0.08)' }}>
                       <td style={{ padding: '8px 6px', fontFamily: 'monospace' }}>{ev.local_day}</td>

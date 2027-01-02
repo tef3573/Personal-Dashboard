@@ -831,3 +831,80 @@ section.mv-hydration-card.mv-hydration-card {
 section.mv-notion-card {
   border-top: 3px solid var(--dark-wine) !important;
 }
+
+/* === HEALTH CENTER: APPLE HEALTH SYNC STATUS CARD === */
+.mv-health-sync-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--dark-wine, var(--wine));
+  border-radius: 0;
+  padding: 20px 23px;
+  margin-bottom: 18px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.mv-health-sync-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mv-health-sync-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mv-health-sync-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mv-health-sync-pill {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  color: var(--olive);
+  background: transparent;
+}
+
+.mv-health-sync-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.mv-health-sync-stat {
+  border: 1px solid var(--line);
+  background: var(--soft, rgba(246, 234, 224, 0.03));
+  padding: 12px 14px;
+}
+
+.mv-health-sync-label {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.mv-health-sync-value {
+  font-family: Georgia, serif;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .mv-health-sync-meta {
+    grid-template-columns: 1fr;
+  }
+}
