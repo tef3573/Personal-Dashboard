@@ -131,7 +131,73 @@ function DailyTotals({ rows }: { rows: Nutrition[] }) {
   </dl>;
 }
 
+const nutrientGroups = [
+  { title: 'Carbohydrates', items: [['fiber', 'Fiber', 'g'], ['sugar', 'Total sugars', 'g']] },
+  { title: 'Fats & cholesterol', items: [
+    ['fat_saturated', 'Saturated fat', 'g'], ['fat_monounsaturated', 'Monounsaturated fat', 'g'],
+    ['fat_polyunsaturated', 'Polyunsaturated fat', 'g'], ['cholesterol', 'Cholesterol', 'mg'],
+  ] },
+  { title: 'Vitamins & minerals', items: [
+    ['sodium', 'Sodium', 'mg'], ['potassium', 'Potassium', 'mg'], ['calcium', 'Calcium', 'mg'],
+    ['iron', 'Iron', 'mg'], ['vitamin_c', 'Vitamin C', 'mg'],
+  ] },
+] as const;
+const nutrientUnits = new Map<string, string>(nutrientGroups.flatMap(group =>
+  group.items.map(([key, , unit]) => ['dietary_' + key, unit] as const)
+));
+type NutrientRow = {
+  source_id: string; label: string; amount: number | null; unit: string;
+  health_sources: {display_name: string} | null;
+};
+
+async function readNutrients(db: SupabaseClient, userId: string, date: string) {
+  const sources = new Map<string, {name: string; totals: Map<string, number>}>();
+  const size = 500;
+  for (let offset = 0; ; offset += size) {
+    const {data, error} = await db.from('health_events')
+      .select('source_id,label,amount,unit,health_sources(display_name)')
+      .eq('user_id', userId).eq('local_day', date).like('record_key', 'hk:%')
+      .in('label', [...nutrientUnits.keys()]).order('id')
+      .range(offset, offset + size - 1).returns<NutrientRow[]>();
+    if (error) throw error;
+    for (const row of data ?? []) {
+      if (row.amount == null || !Number.isFinite(row.amount) || nutrientUnits.get(row.label) !== row.unit) continue;
+      const source = sources.get(row.source_id) ?? {
+        name: row.health_sources?.display_name || 'Apple Health', totals: new Map<string, number>(),
+      };
+      source.totals.set(row.label, (source.totals.get(row.label) ?? 0) + row.amount);
+      sources.set(row.source_id, source);
+    }
+    if (!data || data.length < size) return sources;
+  }
+}
+
+function NutrientBreakdown({sources}: {sources: Awaited<ReturnType<typeof readNutrients>>}) {
+  return <details className="food-nutrients" open>
+    <summary>Nutrient breakdown</summary>
+    {!sources.size && <p>No synced nutrient details for this day.</p>}
+    {[...sources].map(([id, source]) => <div key={id}>
+      <p>{source.name} · Daily totals</p>
+      <div className="food-nutrient-grid">
+        {nutrientGroups.map(group => <div key={group.title}>
+          <strong>{group.title}</strong>
+          <dl>{group.items.map(([key, name, unit]) => {
+            const value = source.totals.get('dietary_' + key);
+            return <div key={key}><dt>{name}</dt>
+              <dd>{value == null ? '—' : (value > 0 && value < 0.05 ? '<0.1' : gramFormat.format(value)) + ' ' + unit}</dd>
+            </div>;
+          })}</dl>
+        </div>)}
+      </div>
+    </div>)}
+    {sources.size > 0 && <small>— means no reading. Each source is shown separately.</small>}
+  </details>;
+}
+
 export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:string;date:string}) {
+  const [nutrients, setNutrients] = useState<{
+    userId: string; date: string; sources: Awaited<ReturnType<typeof readNutrients>> | null;
+  }>();
   const [snapshot, setSnapshot] = useState<{
     date: string; userId: string; rows: Summary[]; failed: boolean;
   }>();
@@ -151,6 +217,7 @@ export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:
     const refresh = async () => {
       if (document.hidden || pending) return;
       pending = true;
+      const details = readNutrients(db, userId, date).catch(() => null);
       try {
         const { data, error } = await db.rpc('healthkit_food', { day_key: date });
         if (error) throw error;
@@ -161,6 +228,8 @@ export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:
           rows: previous?.date === date && previous.userId === userId ? previous.rows : [],
         }));
       } finally {
+        const sources = await details;
+        if (active) setNutrients({ date, userId, sources });
         pending = false;
       }
     };
@@ -294,6 +363,9 @@ export function FoodNutritionDiary({db,userId,date}:{db?:SupabaseClient;userId?:
         {otherSources.map((row, i) => (
           <p key={i}>{row.producer} · {row.kcal == null ? '—' : calorieFormat.format(row.kcal)} Cal · Protein {row.protein == null ? '—' : gramFormat.format(row.protein)} g · Carbs {row.carbs == null ? '—' : gramFormat.format(row.carbs)} g · Fat {row.fat == null ? '—' : gramFormat.format(row.fat)} g</p>
         ))}
+        {nutrients?.date !== date || nutrients.userId !== userId ? <p>Loading nutrient details…</p>
+          : nutrients.sources ? <NutrientBreakdown sources={nutrients.sources} />
+          : <p>Could not load nutrient details. Retrying automatically.</p>}
         <p style={{ marginBottom: 16 }}><small>Checks for uploads every minute while this page is visible. Synced totals stay separate from manual and CSV entries to avoid counting meals twice.</small></p>
       </section>}
       <div aria-live="polite">
